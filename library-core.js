@@ -9,11 +9,17 @@ function ensureLibraryProfile() {
   if(!Array.isArray(lib.exercises))lib.exercises=[];
   if(!Array.isArray(lib.workouts))lib.workouts=[];
   if(!lib.overrides||typeof lib.overrides!=='object')lib.overrides={};
+  if(typeof OCT17_PROGRAM_VERSION!=='undefined'&&lib.standardProgramVersion!==OCT17_PROGRAM_VERSION){
+    const old=Object.fromEntries(Object.entries(lib.overrides).filter(([key])=>/^[012]:/.test(key)));
+    if(Object.keys(old).length){lib.previousStandardOverrides||={};lib.previousStandardOverrides[OCT17_PROGRAM_VERSION]=old;}
+    lib.overrides=Object.fromEntries(Object.entries(lib.overrides).filter(([key])=>!/^[012]:/.test(key)));
+    lib.standardProgramVersion=OCT17_PROGRAM_VERSION;changed=true;
+  }
   if(changed)localStorage.setItem(KEY,JSON.stringify(data));
   return lib;
 }
 function globalExercises() {
-  const raws=Object.values(STRENGTH_PLANS).flatMap(plans=>plans.flatMap(p=>p[1]));
+  const raws=[...Object.values(LEGACY_STRENGTH_PLANS),...Object.values(STRENGTH_PLANS)].flatMap(plans=>plans.flatMap(p=>p[1]));
   ['Frivend|3|5','Squat|3|8','Bagskulder m. elastik|3|12','Bænkpres|3|8','Planken|3|1'].forEach(raw=>raws.push(raw));
   return [...new Map(raws.map(raw=>{const [name,,,equipment='',alternative='']=raw.split('|');return [name,{id:'global:'+name,name,equipment,alternative,shared:true}];})).values()];
 }
@@ -36,7 +42,8 @@ function restoreProgram(id){const lib=ensureLibraryProfile();lib.archivedProgram
 function workoutEntryRaw(entry) {
   const exercise=availableExercises().find(e=>e.id===entry.exerciseId);
   if(!exercise)return null;
-  return [exercise.name,entry.sets,entry.reps,exercise.equipment||'',exercise.alternative||''].join('|');
+  const original=entry.original?.split('|')||[];
+  return [exercise.name,entry.sets,entry.reps,exercise.equipment||'',exercise.alternative||'',entry.restSeconds??original[5]??'',entry.note??original[6]??'',entry.unit??original[7]??'reps',entry.group??original[8]??''].join('|');
 }
 function personalPlans() {
   return Object.fromEntries([0,1,2].map(mode=>[mode,workoutRecords(mode).map(w=>[w.name,w.entries.map(workoutEntryRaw).filter(Boolean)])]));

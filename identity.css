@@ -76,7 +76,7 @@ body {background:var(--canvas)}
 .checkin-card>.icon-tile {background:#c6a260;color:#24271e}.food-card .card-top>svg{color:var(--coral)}.ai-teaser .icon-tile {background:var(--green-soft);color:var(--green)}
 .week-dot.current {background:var(--green-soft);color:var(--ink);border:1px solid var(--green)}
 .week-dot.current strong{color:var(--ink)}
-[data-theme="dark"] .tab.active svg{color:#a4c8b3}
+[data-theme="dark"] .tab.active svg{color:var(--green)}
 .week-dot{min-height:49px;border-radius:9px}.daily-strip{padding-bottom:12px;margin-bottom:16px}
 .chat-top .icon-tile {background:var(--green-soft);color:var(--green)}.chat-message.assistant {border-left:2px solid var(--green)}.send-button {background:var(--green);color:#fff}
 .theme-toggle,.avatar {border-radius:9px}.onboarding-back {border-radius:8px}

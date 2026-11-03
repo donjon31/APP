@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 document.addEventListener('click',e=>{
   const date=e.target.closest('[data-history-date]');if(date)selectOverviewDate(date.dataset.historyDate);
-  const calendar=e.target.closest('[data-action="date"]');if(calendar)selectOverviewDate(calendar.dataset.value);
+  const calendar=e.target.closest('[data-action="date"]');if(calendar){if(typeof chooseCalendarDate==='function'&&document.getElementById('plan').classList.contains('active'))chooseCalendarDate(calendar.dataset.value);else selectOverviewDate(calendar.dataset.value);}
   const shift=e.target.closest('[data-history-shift]');if(shift)selectOverviewDate(shiftDate(overviewDate,Number(shift.dataset.historyShift)));
   if(e.target.closest('[data-history-today]'))selectOverviewDate(today());
   if(e.target.closest('[data-history-open]')){showTab('progress');window.scrollTo({top:0,behavior:'instant'});}

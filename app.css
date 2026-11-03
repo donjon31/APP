@@ -209,3 +209,226 @@ html{font-size:16px}body{overflow-wrap:anywhere}main{max-width:920px;margin:auto
 #train .exercise-remove{display:none}#train .exercise-entry>div:first-child{padding-right:0}#train .exercise-entry strong{font-size:17px;line-height:1.35}#train .exercise-entry small{font-size:14px}#train .exercise-entry{padding:20px 0!important}.exerciseForm{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}.exerciseForm .button{grid-column:1/-1!important;font-size:15px}.exerciseForm label{font-size:14px}.exerciseForm input{min-height:48px}.exercise-guidance strong{font-size:13px;font-weight:400;color:var(--muted)}.exercise-guidance .quiet-disclosure{border:0;margin:0}.exercise-guidance summary{font-size:14px}.exercise-guidance p{font-size:14px}.superset-title small{font-size:13px}.last-lift{font-size:14px}.program-row-title small,.program-when{font-size:13px}.program-modes button{font-size:14px}.program-navigation{grid-template-columns:repeat(3,1fr)}#train>.card>h2{font-size:18px}.training-fold>summary{font-size:15px}.field{font-size:15px}#profile .two{display:block}#profile>.quiet-disclosure h2{font-size:18px}.appearance-card{display:block}.meal-category-row strong{font-size:16px}.meal-category-row small{font-size:13px}.food-date-card .foot{font-size:13px}#recovery #readiness h2{font-size:23px}
 @media(max-width:700px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs .tab:not([hidden]){display:flex}.tabs .tab{font-size:12px;min-width:0;min-height:60px;border-radius:0}.tabs .tab.active{background:none;color:var(--green)}.tabs .tab.active:after{content:'';width:4px;height:4px;background:var(--green);border-radius:50%;position:absolute;bottom:4px}.tabs .tab{position:relative}.sidebar{padding-bottom:env(safe-area-inset-bottom);height:calc(72px + env(safe-area-inset-bottom))}.workspace{padding-bottom:calc(90px + env(safe-area-inset-bottom))}main{padding:12px 20px}.app-topbar{height:48px}.topbar-actions{gap:8px}.avatar{width:44px;height:44px}.overview-datebar{gap:5px}.overview-datebar button{min-width:44px}.overview-datebar input{padding:8px 0}.history-card-top{align-items:start}.history-card-top h2{font-size:20px}.app-footer{display:none}.onboarding-description{font-size:16px}.onboarding-option{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* unslop */
+/* Unslop pass. Direction: disciplined, physical, matter-of-fact. World: the sports hall.
+   Moments: today's activity card and the food figures as a scoreboard readout.
+   Signature: a thin court line (the 6 m arc) marking what is active.
+   Method after unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
+
+@font-face{font-family:Geist;src:url(./fonts/geist-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Geist;src:url(./fonts/geist-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Geist;src:url(./fonts/geist-600.woff2) format('woff2');font-weight:600 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(./fonts/geist-mono-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(./fonts/geist-mono-500.woff2) format('woff2');font-weight:500 900;font-display:swap}
+
+/* 2. Color: one graphite ramp, three text roles, one court-blue accent */
+:root{
+  --canvas:#fafafa;--surface:#fff;--white:#fff;--soft:#f4f4f5;--deep:#f4f4f5;
+  --ink:#171717;--text-strong:#171717;--text-secondary:#525252;--muted:#737373;
+  --line:rgba(23,23,23,.08);--line-strong:rgba(23,23,23,.14);
+  --accent:#2f63b8;--accent-ink:#fff;--green:var(--accent);--coral:var(--accent);--ochre:var(--accent);--green-soft:#eaf0f9;
+  --primary:#171717;--primary-ink:#fff;
+  --positive:#16a34a;--negative:#dc2626;--error:#dc2626;
+  --radius:14px;--r-control:10px;--r-small:6px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font:Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  --mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+:root[data-theme=dark]{
+  --canvas:#141415;--surface:#19191b;--white:#19191b;--soft:#232325;--deep:#0f0f10;
+  --ink:#ededed;--text-strong:#ededed;--text-secondary:#a1a1a6;--muted:#85858b;
+  --line:rgba(237,237,237,.08);--line-strong:rgba(237,237,237,.14);
+  --accent:#6f9be0;--accent-ink:#0f0f10;--green-soft:#1c2433;
+  --primary:#ededed;--primary-ink:#141415;
+  --positive:#4cc38a;--negative:#e5484d;--error:#e5484d;
+}
+
+/* 5. Type: Geist for the interface, Geist Mono for figures and meta */
+html,body,button,input,select,textarea{font-family:var(--font)}
+body{background:var(--canvas);color:var(--ink);font-feature-settings:'ss01' 0;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,strong,b,.brand,summary,.button,.text-button,.section-heading,.heading-action{font-weight:500}
+h1,#pageTitle{font-size:28px!important;line-height:1.15;font-weight:500!important;letter-spacing:-.01em!important}
+h2{font-size:20px;line-height:1.25;letter-spacing:0!important;font-weight:500!important}
+h3{font-size:16px;line-height:1.4;letter-spacing:0!important;font-weight:500!important}
+.section-heading{letter-spacing:0!important;font-weight:500!important}
+em,i{font-style:normal}
+.eyebrow,.tag,.sidebar-caption,.menu-group-label,.beta-tag,.track-card small,.track-caption,.intro-wordmark{
+  text-transform:none!important;letter-spacing:0!important;font-weight:500!important}
+.eyebrow,.sidebar-caption,.menu-group-label{font-size:13px!important;line-height:20px;color:var(--muted)}
+.tag,.beta-tag{font-family:var(--mono);font-size:12px!important;line-height:16px;color:var(--muted);background:none!important;border:0!important;padding:0!important}
+.brand,.intro-wordmark{letter-spacing:.02em!important;font-weight:600!important}
+.muted,small,.foot,.date-pill{letter-spacing:0}
+input,select,textarea,.date-pill,time,[class*=kcal],[class*=protein],[class*=count],[class*=stat] strong,[class*=metric] strong,.quiet-food strong,.quiet-checkin strong,.quiet-nutrition strong{font-variant-numeric:tabular-nums}
+/* weights above 600 never appear */
+[style*="font-weight:7"],[style*="font-weight:8"],[style*="font-weight:9"]{font-weight:600!important}
+
+/* 1. Spacing on the 4 px grid */
+.app-topbar{padding:0 20px!important;min-height:56px}
+.card,.quiet-feature,.panel>.card{padding:20px!important}
+.card,.quiet-feature{border-radius:var(--radius)!important}
+.tabs{border-top:1px solid var(--line)}
+.tab{padding:8px 4px 8px!important}
+
+/* 7. Details: radii by size, hairlines, quiet surfaces */
+.card,.quiet-feature,.everyday-card,details.card,.history-card{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+input,select,textarea{border-radius:var(--r-control)!important;border:1px solid var(--line-strong)!important;background:var(--soft)!important;color:var(--ink)!important}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent!important}
+.button,button.button,label.button{border-radius:var(--r-control)!important;min-height:48px;font-weight:500!important;font-size:15px!important;letter-spacing:0!important;
+  background:var(--primary)!important;color:var(--primary-ink)!important;border:1px solid transparent!important;box-shadow:none!important}
+:root[data-theme=dark] .button:not(.secondary){box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important}
+.button.secondary,button.button.secondary,label.button.secondary{background:var(--soft)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.text-button{font-weight:500!important;color:var(--ink)}
+.icon-button,.theme-toggle,.avatar{border-radius:var(--r-control)!important;background:var(--soft)!important;border:1px solid var(--line)!important;color:var(--text-secondary)!important}
+.overview-datebar button,.overview-datebar input{border-radius:var(--r-control)!important}
+.tab.active{color:var(--ink)!important}
+.tabs .tab.active{color:var(--accent)!important}
+.track-card{border-radius:16px!important;box-shadow:0 8px 24px rgba(0,0,0,.24)!important;border:1px solid rgba(255,255,255,.12)!important}
+.track-card small{font-size:12px!important;opacity:.85}
+.track-card strong{font-weight:500!important;letter-spacing:-.02em!important}
+.track-caption{font-size:11px!important;opacity:.8}
+.beta-tag{margin-left:8px}
+svg{stroke-width:1.5}
+
+/* Signature: the court line. Active things carry a thin 6 m arc in the accent */
+.quiet-feature{position:relative;overflow:hidden}
+.quiet-feature>*{position:relative;z-index:1}
+.tabs .tab.active::after,.tabs .tab.active:after{background:var(--accent)!important}
+
+/* Moment: food figures read like a scoreboard */
+.quiet-food .card-top{margin-bottom:12px}
+.quiet-nutrition{display:grid!important;grid-template-columns:1fr 1fr;gap:1px!important;width:100%;padding:0!important;
+  background:var(--line)!important;border:1px solid var(--line)!important;border-radius:var(--radius)!important;overflow:hidden;text-align:left}
+.quiet-nutrition>span{display:flex;flex-direction:column;gap:4px;padding:16px 20px;background:var(--deep)}
+.quiet-nutrition strong{font-family:var(--mono);font-size:32px!important;line-height:1!important;font-weight:500!important;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--ink)}
+.quiet-nutrition strong small{font-family:var(--font);font-size:13px!important;color:var(--muted);margin-left:2px}
+.quiet-nutrition>span>small{font-size:13px!important;color:var(--text-secondary)}
+.quiet-checkin strong{font-family:var(--mono);font-weight:500!important}
+
+/* 9. Motion: one curve, named properties, no loops */
+*,*::before,*::after{transition-timing-function:var(--ease)!important}
+.button,.text-button,.tab,.icon-button,input,select,summary{transition-property:color,background-color,border-color,opacity,transform!important;transition-duration:160ms!important}
+.button:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Desktop sidebar: quiet active row, flat mark */
+.sidebar{background:var(--deep)!important;border-color:var(--line)!important}
+.sidebar .tab{min-height:36px!important;border-radius:8px!important;padding:8px 12px!important;color:var(--text-secondary)!important}
+.sidebar .tab.active{background:var(--soft)!important;color:var(--ink)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important}
+.sidebar .tab.active svg{color:var(--accent)!important}
+.sidebar .tabs .tab.active::after,.sidebar .tabs .tab.active:after{display:none!important}
+.brand-mark{background:var(--soft)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:8px!important}
+
+
+/* ===== Round 2: the hall photo and a fuller pass ===== */
+
+/* Onboarding: one generated scene, cropped three ways */
+.onboarding .intro-top{position:relative;z-index:3}
+.intro-art{position:relative;flex:1 1 auto;height:auto!important;min-height:340px!important;max-height:none!important;margin:-64px -24px 0;overflow:hidden;animation:none!important}
+.intro-scene{position:absolute;inset:0;overflow:hidden}
+.intro-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 62%,transparent 100%);
+  transform-origin:72% 76%;transition:transform 500ms var(--ease)}
+.intro-scene-1 .intro-photo{transform:scale(1.7)}
+.intro-scene-2 .intro-photo{transform:scale(1.55);transform-origin:76% 52%}
+:root:not([data-theme=dark]) .intro-photo{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 58%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 58%,transparent 100%)}
+:root:not([data-theme=dark]) .onboarding .intro-top{color:#ededed}
+:root:not([data-theme=dark]) .onboarding .intro-top .text-button,:root:not([data-theme=dark]) .intro-wordmark{color:#ededed!important}
+.intro-page{text-align:center}
+.intro-page h1{font-size:32px!important;line-height:1.08!important;letter-spacing:-.02em!important;font-weight:500!important;margin:0 0 12px!important}
+.intro-description{font-size:15px!important;line-height:22px!important;color:var(--text-secondary)!important}
+.intro-dots{margin:16px 0 24px!important;gap:6px!important}
+.intro-dots span{width:16px!important;height:2px!important;border-radius:1px!important;background:var(--line-strong)!important}
+.intro-dots .active{width:24px!important;height:2px!important;background:var(--accent)!important}
+.intro-bottom{padding-top:24px!important}
+.intro-bottom p{font-size:12px!important;font-family:var(--mono)}
+
+/* Onboarding product proof: a real lift and a real week */
+.intro-proof,.intro-week{position:absolute;left:24px;right:24px;bottom:56px;z-index:2;text-align:left;color:#ededed;
+  background:rgba(20,20,21,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(237,237,237,.1);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.24)}
+.intro-proof{display:grid;grid-template-columns:1fr auto;grid-template-areas:"label bars" "figure bars" "meta bars" "change bars";row-gap:4px;padding:20px}
+.proof-label{grid-area:label;font-size:13px;color:#a1a1a6}
+.proof-figure{grid-area:figure;font-family:var(--mono);font-size:40px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
+.proof-figure small{font-family:var(--font);font-size:15px;color:#a1a1a6;margin-left:4px}
+.proof-meta{grid-area:meta;font-family:var(--mono);font-size:13px;color:#a1a1a6}
+.proof-change{grid-area:change;font-size:13px;color:#4cc38a;margin-top:4px}
+.proof-bars{grid-area:bars;display:flex;align-items:flex-end;gap:6px;height:96px;padding-left:20px}
+.proof-bars i{width:10px;border-radius:3px;background:rgba(237,237,237,.16)}
+.proof-bars i.now{background:#6f9be0}
+.intro-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:12px}
+.intro-week div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;border-radius:8px}
+.intro-week span{font-size:12px;color:#85858b}
+.intro-week b{font-size:11px;font-weight:500;color:#a1a1a6}
+.intro-week .match{background:#6f9be0}
+.intro-week .match span,.intro-week .match b{color:#0f0f10}
+
+/* Today: the activity card is the bright element, the photo sits inside it */
+.quiet-feature{min-height:216px;background-color:var(--surface)!important;
+  background-image:linear-gradient(90deg,var(--surface) 30%,color-mix(in srgb,var(--surface) 70%,transparent) 55%,transparent 85%),url(./img/hall.webp)!important;
+  background-size:auto,auto 230%!important;background-position:0 0,100% 84%!important;background-repeat:no-repeat!important}
+:root[data-theme=dark] .quiet-feature{border-color:rgba(237,237,237,.1)!important}
+.quiet-feature h2{font-size:24px!important;line-height:1.2;max-width:15ch;margin:8px 0}
+.quiet-feature p{max-width:28ch;color:var(--text-secondary)}
+.quiet-feature .button{max-width:none}
+:root:not([data-theme=dark]) .quiet-feature{background-image:linear-gradient(90deg,var(--surface) 34%,color-mix(in srgb,var(--surface) 75%,transparent) 58%,transparent 88%),url(./img/hall.webp)!important}
+
+/* Metrics row: sleep, energy, check-in as three quiet readouts */
+.quiet-checkin .metric,.metric{background:transparent!important;border-radius:0!important;padding:0 0 0 16px!important}
+.metric span{font-size:13px!important;color:var(--muted)!important}
+.metric strong{font-family:var(--mono);font-size:20px!important;font-weight:500!important;margin-top:4px!important}
+
+/* Week strip: the selected day is the one accent block */
+.daily-strip .dashboard-week{gap:4px!important}
+.smooth-day{min-height:72px!important;padding:8px 0!important;border-radius:10px!important;background:var(--surface)!important;border:1px solid var(--line)!important;gap:4px!important}
+.smooth-day span{font-size:12px!important}
+.smooth-day strong{font-family:var(--mono);font-size:16px!important;font-weight:500!important}
+.smooth-day small{font-size:11px!important;font-family:var(--mono)}
+.smooth-day.populated{border-bottom:1px solid var(--line)!important;box-shadow:inset 0 -2px 0 var(--accent)!important}
+.smooth-day.selected{background:var(--accent)!important;border-color:var(--accent)!important}
+.smooth-day.selected span,.smooth-day.selected strong,.smooth-day.selected small{color:var(--accent-ink)!important}
+:root:not([data-theme=dark]) .smooth-day.selected span,:root:not([data-theme=dark]) .smooth-day.selected strong,:root:not([data-theme=dark]) .smooth-day.selected small{color:#fff!important}
+
+/* Segmented control (Log / Saved / Ideas / Search, Training tabs) */
+.food-navigation{background:var(--soft)!important;border:1px solid var(--line);border-radius:12px!important;padding:4px!important;gap:4px!important;margin-bottom:16px!important}
+.food-navigation button{min-height:36px!important;padding:8px 4px!important;border-radius:8px!important;font-size:13px!important;font-weight:500!important;color:var(--muted)!important;line-height:1.2}
+.food-navigation button[aria-pressed="true"]{background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 1px 2px rgba(0,0,0,.12),inset 0 0 0 1px var(--line)!important}
+
+/* Meal rows: a clear name, a quiet hint and a real add button */
+.meal-category-row{padding:16px 0!important;gap:12px!important}
+.meal-category-row strong{font-size:15px!important;font-weight:500!important}
+.meal-category-row small{font-size:13px!important;margin-top:2px!important}
+.meal-category-row>span:last-child,.meal-category-row>b,.meal-category-row>i{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--soft);border:1px solid var(--line);color:var(--accent)!important;font-style:normal}
+
+/* Screen links */
+.screen-link{min-height:52px!important;font-size:15px!important;font-weight:500!important}
+.screen-link svg{color:var(--muted)}
+
+/* Bottom navigation: translucent surface, accent bar on the active tab */
+@media(max-width:700px){
+  .tabs{background:color-mix(in srgb,var(--canvas) 86%,transparent)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line)!important}
+  .tabs .tab{position:relative;font-size:11px!important;font-weight:500!important;gap:4px}
+  .tabs .tab.active::before{content:'';position:absolute;top:-1px;left:50%;width:24px;height:2px;margin-left:-12px;border-radius:0 0 2px 2px;background:var(--accent)}
+  .tabs .tab.active::after,.tabs .tab.active:after{display:none!important}
+}
+
+/* Page heads */
+.heading h1+p,.heading p{font-size:14px;color:var(--text-secondary)}
+
+/* Calendar week: same selected treatment as the overview strip */
+.quiet-week button{border-radius:10px!important;gap:4px}
+.quiet-week button strong{font-family:var(--mono);font-weight:500!important}
+.quiet-week button[aria-pressed="true"]{background:var(--accent)!important;border-color:var(--accent)!important;box-shadow:none!important}
+.quiet-week button[aria-pressed="true"] *{color:var(--accent-ink)!important}
+:root:not([data-theme=dark]) .quiet-week button[aria-pressed="true"] *{color:#fff!important}
+
+/* Phone: the photo becomes the top of the activity card, text sits below it */
+@media(max-width:700px){
+  .quiet-feature{padding-top:128px!important;
+    background-image:linear-gradient(180deg,transparent 0,color-mix(in srgb,var(--surface) 40%,transparent) 96px,var(--surface) 148px),url(./img/hall.webp)!important;
+    background-size:auto,700px auto!important;background-position:0 0,-250px -640px!important}
+  :root:not([data-theme=dark]) .quiet-feature{background-image:linear-gradient(180deg,transparent 0,color-mix(in srgb,var(--surface) 40%,transparent) 96px,var(--surface) 148px),url(./img/hall.webp)!important}
+  .quiet-feature h2,.quiet-feature p{max-width:none}
+}
+.intro-scene-1 .intro-proof{top:96px;bottom:auto}
+.intro-scene-1 .intro-photo{transform:scale(1.5);transform-origin:76% 92%}
+.proof-figure{font-family:var(--font)!important;letter-spacing:-.02em}

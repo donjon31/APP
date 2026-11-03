@@ -12,19 +12,19 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./harpex-icon-192.png">
 <link rel="icon" type="image/svg+xml" href="./harpex-icon.svg">
-<link rel="stylesheet" href="./app.css?v=nov2-blue">
+<link rel="stylesheet" href="./app.css?v=harpex-v3">
 <title>HARPEX · App</title>
-<script src="./organization.js?v=2" defer></script>
-<script src="./locale.js?v=1" defer></script>
+<script src="./organization.js?v=harpex-v3" defer></script>
+<script src="./locale.js?v=harpex-v3" defer></script>
 <script src="./season.js?v=matchday-1" defer></script>
 <script src="./library-core.js?v=scheduling-1" defer></script>
 <script src="./training-oct17.js?v=1" defer></script>
 <script src="./food-date.js?v=1" defer></script>
 <script src="./app.js?v=scheduling-1" defer></script>
 <script src="./workout-drafts.js?v=2" defer></script>
-<script src="./identity.js?v=1" defer></script>
+<script src="./identity.js?v=harpex-v3" defer></script>
 <script src="./experience.js?v=libraries-1" defer></script>
-<script src="./history.js?v=libraries-1" defer></script>
+<script src="./history.js?v=harpex-v3" defer></script>
 <script src="./library-ui.js?v=2" defer></script>
 <script src="./day-food.js?v=1" defer></script>
 <script src="./vendor/zxing-browser-0.2.1.min.js" defer></script>
@@ -36,13 +36,13 @@
 <script src="./everyday.js?v=recipes-1" defer></script>
 <script src="./meal-shopping.js?v=1" defer></script>
 <script src="./oct17-ui.js?v=1" defer></script>
-<script src="./navigation.js?v=nov2-blue" defer></script>
+<script src="./navigation.js?v=harpex-v3" defer></script>
 </head>
 <body>
 <div class="app-shell" id="appShell">
 <aside class="sidebar">
 <a class="brand" href="./" aria-label="HARPEX forside"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M19 4v16M5 12h14"/></svg></span>HARPEX</a>
-<div class="sidebar-caption">DIT ATLETUNIVERS</div>
+<div class="sidebar-caption">Dit atletunivers</div>
 <nav class="tabs" aria-label="Appens sider">
 <button type="button" class="tab active " data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Overblik</span></button>
 <button type="button" class="tab  desktop-tab" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><span>Kalender</span></button>
@@ -50,7 +50,7 @@
 <button type="button" class="tab  " data-tab="fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7m-3-7v5c0 2 6 2 6 0V3M7 10v11m11 0V3c-4 0-5 10 0 10"/></svg><span class="nav-long">Mad & energi</span><span class="nav-short">Mad</span></button>
 <button type="button" class="tab  desktop-tab" data-tab="recovery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5Z"/></svg><span>Restitution</span></button>
 <button type="button" class="tab  desktop-tab" data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7 14l4-4 4 2 5-6"/></svg><span>Udvikling</span></button>
-<button type="button" class="tab  " data-tab="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-1 1v-9.5A8.5 8.5 0 0 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg><span>HARPEX AI</span><span class="beta-tag">BETA</span></button>
+<button type="button" class="tab  " data-tab="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-1 1v-9.5A8.5 8.5 0 0 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg><span>HARPEX AI</span><span class="beta-tag">Beta</span></button>
 <button type="button" class="tab  desktop-tab" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Profil</span></button>
 <button type="button" class="tab mobile-more" data-ui="more" aria-expanded="false" aria-controls="moreMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Mere</span></button>
 </nav>
@@ -68,7 +68,7 @@
 <div class="dashboard-stats" id="dashboardStats"></div>
 <div class="dashboard-grid">
 <div class="dashboard-main">
-<article class="card workout-card"><div class="card-top"><span class="section-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg>Dagens fokus</span><span class="tag">DIN PLAN</span></div><h2 id="recommend"></h2><p id="reason" class="muted"></p><div class="workout-footer"><span class="muted">Tilpasset din uge</span><button class="button" data-action="tab" data-value="train">Åbn styrkeplan<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></article>
+<article class="card workout-card"><div class="card-top"><span class="section-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg>Dagens fokus</span><span class="tag">Din plan</span></div><h2 id="recommend"></h2><p id="reason" class="muted"></p><div class="workout-footer"><span class="muted">Tilpasset din uge</span><button class="button" data-action="tab" data-value="train">Åbn styrkeplan<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></article>
 <article class="card"><div class="card-top"><h2>Næste aktivitet</h2><button class="text-button" data-action="tab" data-value="plan">Se kalender<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div><div id="next"></div></article>
 <article class="card"><div class="card-top"><h2>Senest i din dag</h2><span class="tag">I DAG</span></div><div id="recentActivity"></div></article>
 </div>
@@ -157,7 +157,7 @@
 </section>
 <section class="panel" id="train">
 <div class="card">
-<div class="eyebrow">DIN STYRKEPLAN</div>
+<div class="eyebrow">Din styrkeplan</div>
 <h2>Vælg pas og log øvelser</h2>
 <p class="muted" id="planHint">
 </p>

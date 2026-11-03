@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('plan').prepend(calendarNav);
   document.querySelector('.tab[data-tab="plan"]').classList.remove('desktop-tab');
   document.querySelector('.tab[data-tab="chat"]').classList.add('desktop-tab');
-  document.getElementById('moreMenu').innerHTML = '<div class="card-top"><h2>Mere</h2><button class="icon-button" data-ui="more-close" aria-label="Luk menu">×</button></div><p class="menu-group-label">DIN FORM</p>'+[['recovery','Restitution'],['progress','Udvikling']].map(([id,title])=>`<button data-action="tab" data-value="${id}">${uiIcon(id)}${title}${uiIcon('arrow')}</button>`).join('')+'<p class="menu-group-label">PERSONLIGT</p>'+[['chat','HARPEX AI · demo'],['profile','Profil & indstillinger']].map(([id,title])=>`<button data-action="tab" data-value="${id}">${uiIcon(id)}${title}${uiIcon('arrow')}</button>`).join('');
+  document.getElementById('moreMenu').innerHTML = '<div class="card-top"><h2>Mere</h2><button class="icon-button" data-ui="more-close" aria-label="Luk menu">×</button></div><p class="menu-group-label">Din form</p>'+[['recovery','Restitution'],['progress','Udvikling']].map(([id,title])=>`<button data-action="tab" data-value="${id}">${uiIcon(id)}${title}${uiIcon('arrow')}</button>`).join('')+'<p class="menu-group-label">Personligt</p>'+[['chat','HARPEX AI · demo'],['profile','Profil & indstillinger']].map(([id,title])=>`<button data-action="tab" data-value="${id}">${uiIcon(id)}${title}${uiIcon('arrow')}</button>`).join('');
   // Advanced tools remain available but do not dominate the primary screens.
   function foldCard(card, title) {
     if (!card) return;

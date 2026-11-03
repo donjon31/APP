@@ -51,7 +51,7 @@ renderDashboard=function() {
   const start=weekStart(date);
   document.getElementById('dashboardWeek').innerHTML=Array.from({length:7},(_,i)=>{const d=shiftDate(start,i),logged=data.meals.some(m=>m.date===d)||data.lifts.some(l=>l.date===d);return `<button type="button" class="week-dot ${d===date?'current ':''}${logged?'has-log':''}" data-history-date="${d}" aria-label="Vis overblik for ${esc(historyLabel(d))}" aria-pressed="${d===date}"><span>${['M','T','O','T','F','L','S'][i]}</span><strong>${Number(d.slice(-2))}</strong></button>`;}).join('');
   document.getElementById('weekSummary').textContent='Ugen omkring '+label.toLowerCase();
-  document.querySelector('.daily-strip .eyebrow').textContent='DIT OVERBLIK';
+  document.querySelector('.daily-strip .eyebrow').textContent='Dit overblik';
   const recent=document.getElementById('recentActivity');
   recent.closest('.card').querySelector('h2').textContent='Registreret denne dag';
   recent.closest('.card').querySelector('.tag').textContent=label;

@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict')
+const {programs,catalog,metrics,points,delta,records,valid}=require('../strength.js')
+assert.deepEqual(programs.map(p=>p.items.reduce((a,e)=>a+e.count,0)),[18,16,14])
+assert.deepEqual(programs.map(p=>p.items.map(e=>e.id).join(' ')),['press row fly pull shoulder lateral curl tri hold','trapjump bounds squat dead nordic calf plank','broad pogo leg extension seated calf'])
+function compare(id,key,a,b){
+ const rows=[a,b].map((xs,i)=>({session:{id:i},sets:xs.map(([k,r])=>({id,k,r,mode:'normal'}))}))
+ const m=metrics(catalog[id],rows.flatMap(row=>row.sets)).find(x=>x.id===key)
+ const pts=points(rows,m)
+ return delta(m,...pts)
+}
+assert.match(compare('press','kg',[[47,10]],[[54,10]]),/7 kg · \+14,9 %/)
+assert.match(compare('press','kg',[[54,6]],[[54,10]]),/4 reps/)
+assert.doesNotMatch(compare('press','kg',[[25,10]],[[32,6]]),/%/)
+assert.match(compare('hold','r20',[[20,30]],[[20,45]]),/15 sek/)
+assert.match(compare('pull','sum0',[[0,8],[0,7]],[[0,10],[0,10]]),/5 reps/)
+assert.equal(valid(catalog.press,{k:'47,5',r:'10'}),true)
+assert.equal(valid(catalog.press,{k:'47.5',r:'1.2'}),false)
+const rm=metrics(catalog.press,[{k:50,r:1}]).find(x=>x.id==='rm')
+assert.equal(rm.value({k:50,r:1}),50)
+assert.equal(rm.value({k:60,r:6}),72)
+assert.equal(rm.value({k:60,r:15}),null)
+function prs(id,modes){
+ return [...records(modes.map((mode,i)=>({id:i,sets:[{id,mode,k:40+i,r:5+i}]}))).values()].map(x=>x.length)
+}
+assert.deepEqual(prs('dead',['extra','total']),[0,0])
+assert.deepEqual(prs('bounds',['normal','normal']),[0,0])
+assert.deepEqual(prs('press',['normal','normal']),[0,2])

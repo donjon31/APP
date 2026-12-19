@@ -34,9 +34,6 @@
   document.querySelectorAll('button[data-theme]').forEach(button => {
     button.addEventListener('click', () => setTheme(button.dataset.theme, true));
   });
-  document.getElementById('openOnboarding').addEventListener('click', () => {
-    frame.contentWindow.postMessage({ type: 'harpex-simulator', action: 'onboarding' }, location.origin);
-  });
   document.getElementById('phoneHome').addEventListener('click', () => {
     frame.contentWindow.postMessage({ type: 'harpex-simulator', action: 'home' }, location.origin);
   });

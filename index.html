@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#eeeeec">
-  <meta name="description" content="Prøv HARPEX i en interaktiv telefonsimulator. Træning, mad og restitution samlet i din app.">
+  <meta name="description" content="Prøv HARPEX i en interaktiv telefonsimulator. Styrketræning, progression og historik.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="HARPEX">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./harpex-icon-192.png">
   <link rel="stylesheet" href="./simulator.css?v=harpex-v3">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('harpex-theme')||'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
-  <script src="./simulator.js?v=4" defer></script>
+  <script src="./simulator.js?v=5" defer></script>
   <title>HARPEX v3</title>
 </head>
 <body>
@@ -23,7 +23,6 @@
         <button type="button" data-theme="light" aria-pressed="true">Lyst</button>
         <button type="button" data-theme="dark" aria-pressed="false">Mørkt</button>
       </div>
-      <button class="onboarding-control" id="openOnboarding" type="button" title="Vis onboarding uden at slette dine data">Vis onboarding</button>
     </div>
   </header>
   <main class="simulator-stage" aria-label="HARPEX telefonsimulator">
@@ -43,8 +42,8 @@
               <svg class="battery" viewBox="0 0 28 15" fill="currentColor"><rect x="1" y="2" width="23" height="11" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="3" y="4" width="19" height="7" rx="1.5"/><path d="M26 5v5c2-1 2-4 0-5Z"/></svg>
             </span>
           </div>
-          <iframe id="appFrame" src="./app.html?v=harpex-v3" title="HARPEX mobilapp" allow="camera"></iframe>
-          <button class="home-indicator" type="button" id="phoneHome" aria-label="Gå til appens overblik"><span></span></button>
+          <iframe id="appFrame" src="./app.html?v=strength" title="HARPEX mobilapp"></iframe>
+          <button class="home-indicator" type="button" id="phoneHome" aria-label="Gå til træning"><span></span></button>
         </div>
       </div>
     </div>

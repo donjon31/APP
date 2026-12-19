@@ -9,9 +9,10 @@ const programs = [
  ['calf','Calf Raises',2,'10–15'],['plank','Copenhagen Plank',2,'15–25','time','pr. side']]},
  {name:'Lower B',focus:'Muskelmasse & eksplosivitet',items:[
  ['broad','Broad Jumps',3,'3','jumpdistance'],['pogo','Pogo Jumps',2,'15','jumptime'],
- ['leg','Leg Press',3,'8–10'],['extension','Leg Extension',2,'10–15'],['seated','Seated Leg Curl',2,'10–12'],['calf','Calf Raises',2,'12–15']]}
+ ['leg','Leg Press',3,'8–10'],['extension','Leg Extension',2,'10–15'],['lying','Lying Leg Curl',2,'10–12'],['calf','Calf Raises',2,'12–15']]}
 ].map(p=>({...p,items:p.items.map(([id,name,count,target,type='lift',note=''])=>({id,name,count,target,type,note}))}))
 const catalog=Object.fromEntries(programs.flatMap(p=>p.items.map(e=>[e.id,e])))
+catalog.seated={id:'seated',name:'Seated Leg Curl',type:'lift'} // Historik og påbegyndte pas
 const timed=e=>e.type.endsWith('time'), explosive=e=>e.type.startsWith('jump')
 const fmt=n=>Number(n).toLocaleString('da-DK',{maximumFractionDigits:2})
 const num=x=>Number(String(x??'').replace(',','.'))

@@ -29,6 +29,11 @@ function init(){
   key='harpex-strength-1/'+(data.userId||'local')
   raw=localStorage.getItem(key)
   book=JSON.parse(raw)||{drafts:{},sessions:[],removed:[]}
+  book.weights??={}
+  for(const entry of data.progress||[]){
+   if(entry.type==='Vægt (kg)'&&(!entry.userId||entry.userId===data.userId)&&/^\d{4}-\d{2}-\d{2}$/.test(entry.date)&&Number.isFinite(num(entry.value))&&num(entry.value)>0)
+    oldWeights[entry.date]=num(entry.value)
+  }
   legacy=legacySessions(data)
   refresh()
   render()
@@ -54,7 +59,7 @@ function save(){
 }
 window.addEventListener('storage',e=>{if(e.key===key||e.key==='puls-mvp-v1'||!e.key)fail()})
 function home(){
- return '<header><b class="brand">HARPEX</b><small>'+date(Date.now(),'long')+'</small></header><h1>Træning</h1>'+
+ return '<header><b class="brand">HARPEX</b><small>'+date(Date.now(),'long')+'</small></header><h1>Træning</h1>'+mondayReminder()+
  programs.map((p,i)=>{
  const last=historyRows.findLast(s=>s.name===p.name),draft=book.drafts[i]
  return `<article class="program"><div class="row"><h2>${p.name}</h2><small>${p.items.length} øvelser · ${p.items.reduce((n,e)=>n+e.count,0)} sæt</small></div>

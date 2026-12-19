@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const {programs,catalog,metrics,points,delta,records,valid}=require('../strength.js')
 assert.deepEqual(programs.map(p=>p.items.reduce((a,e)=>a+e.count,0)),[18,16,14])
-assert.deepEqual(programs.map(p=>p.items.map(e=>e.id).join(' ')),['press row fly pull shoulder lateral curl tri hold','trapjump bounds squat dead nordic calf plank','broad pogo leg extension seated calf'])
+assert.deepEqual(programs.map(p=>p.items.map(e=>e.id).join(' ')),['press row fly pull shoulder lateral curl tri hold','trapjump bounds squat dead nordic calf plank','broad pogo leg extension lying calf'])
 function compare(id,key,a,b){
  const rows=[a,b].map((xs,i)=>({session:{id:i},sets:xs.map(([k,r])=>({id,k,r,mode:'normal'}))}))
  const m=metrics(catalog[id],rows.flatMap(row=>row.sets)).find(x=>x.id===key)

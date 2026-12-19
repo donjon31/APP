@@ -1,7 +1,9 @@
 let inspectPoint
 function progression(){
  const e=catalog[exercise]
- let html='<h1>Progression</h1>'+choose('group',names,group)+
+ let html='<h1>Progression</h1>'+choose('group',[...names,'Vægt'],group)
+ if(group===3)return html+weightPage()
+ html+=
  '<select id="exercise" aria-label="Øvelse">'+options(programs[group].items.map(x=>[x.id,x.name]),exercise)+'</select>'
  const all=historyRows.flatMap(session=>{
   const sets=session.sets.filter(s=>s.id===exercise)
@@ -39,6 +41,7 @@ function graph(pts,m,e){
  const path=data.map((p,i)=>xs[i]+','+y(p.v)).join(' ')
  function info(i){
   const p=data[i],prev=pts[pts.indexOf(p)-1]
+  if(m.id==='bodyweight')return date(p.session.start)+' · '+fmt(p.v)+' kg<br>'+(prev?change(prev.v,p.v,'kg','')+' siden sidst':'Første vejning')
   return date(p.session.start)+' · '+esc(m.id.startsWith('sum')?p.sets.map(s=>label(e,s)).join(' / '):label(e,p.s))+
    (m.id==='rm'||m.id.startsWith('sum')?' · '+fmt(p.v)+' '+m.unit:'')+'<br>'+esc(prev?delta(m,prev,p):'Første resultat')
  }
@@ -58,4 +61,43 @@ function graph(pts,m,e){
  ${data.map((p,i)=>`<circle cx="${xs[i]}" cy="${y(p.v)}" r="3" fill="currentColor"/>`).join('')}
  <circle id="cursor" cx="${xs.at(-1)}" cy="${y(data.at(-1).v)}" r="5" stroke="var(--bg)" stroke-width="2" fill="currentColor"/>
  <text x="42" y="180">${date(t)}</text>${span?'<text x="324" text-anchor="end" y="180">'+date(t+span)+'</text>':''}</svg><small id="tip">${info(data.length-1)}</small></div>`
+}
+
+const oldWeights={}
+function monday(){
+ const now=new Date()
+ now.setDate(now.getDate()-(now.getDay()+6)%7)
+ return localDay(now)
+}
+let weightDay=''
+function measurements(){return {...oldWeights,...book.weights}}
+function mondayReminder(){
+ if(new Date().getDay()!==1||measurements()[monday()])return ''
+ return btn('weigh','<span>Mandagsvejning</span><strong>Indtast vægt →</strong>','row reminder')
+}
+function weightPage(){
+ const values=measurements(),kg=values[weightDay]
+ const pts=Object.keys(values).filter(day=>values[day]>0).sort().map(day=>({
+  day,session:{start:Date.parse(day+'T12:00:00')},v:values[day]
+ }))
+ const first=pts[0],last=pts.at(-1),prev=pts.at(-2)
+ const form=`<article class="weigh"><h3>Mandagsvejning</h3>
+ <label>Mandag<input type="date" id="weightDay" min="1970-01-05" step="7" max="${monday()}" value="${weightDay}"></label>
+ <div class="row"><input aria-label="Kropsvægt i kg" id="kg" inputmode="decimal" placeholder="Vægt i kg" value="${kg?fmt(kg):''}">
+ ${btn('saveWeight',kg?'Gem ændring':'Gem vægt','primary')}</div>
+ ${kg?btn('removeWeight','Slet vejning','plain'):''}</article>`
+ if(!last)return form+'<p class="empty">Din første vejning bliver dit udgangspunkt.</p>'
+ return form+`<section class="summary"><small>Seneste vægt · ${date(last.session.start)}</small><h2>${fmt(last.v)} kg</h2>
+ ${prev?'<strong>'+change(prev.v,last.v,'kg','')+' siden sidst</strong><small class="block">'+change(first.v,last.v,'kg','')+' siden start</small>':''}</section>`+
+ graph(pts,{id:'bodyweight',unit:'kg'})+choose('period',['1M','3M','6M','1Å','Alt'],period)+
+ '<h4>Vejninger</h4>'+pts.reverse().map(p=>{
+ const text='<small>'+date(p.session.start,'long')+'</small><span>'+fmt(p.v)+' kg</span>'
+ return new Date(p.session.start).getDay()===1?btn('weigh:'+p.day,text+'<small>Ret</small>','entry row'):'<div class="entry row">'+text+'</div>'
+ }).join('')
+}
+function saveWeight(){
+ const value=document.querySelector('#kg').value.trim()
+ if(!/^\d+([.,]\d{1,2})?$/.test(value)||num(value)<=0||num(value)>=1000)return toast('Angiv vægt i kg, fx 82,5')
+ book.weights[weightDay]=num(value)
+ if(save()){render();toast('Vejning gemt')}
 }

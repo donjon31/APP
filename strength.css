@@ -63,6 +63,6 @@ output:not(:empty),aside{position:fixed;bottom:calc(82px + env(safe-area-inset-b
 @media(prefers-reduced-motion:no-preference){.record,.plot,.program{animation:appear .32s ease-out}@keyframes appear{from{opacity:.88;transform:translateY(5px)}}}
 .reminder{width:100%;padding:0 14px;background:var(--panel)}
 .weigh label{display:flex;align-items:center;justify-content:space-between;margin:12px 0;color:var(--muted);font-size:14px}
-.weigh input{font-size:16px;max-width:70%}
+.weigh select{width:60%;margin:0}.weigh input{font-size:16px;max-width:70%}
 .weigh .row input{flex:1}
 .weigh .plain{color:var(--muted)}

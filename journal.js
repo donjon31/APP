@@ -59,7 +59,7 @@ function save(){
 }
 window.addEventListener('storage',e=>{if(e.key===key||e.key==='puls-mvp-v1'||!e.key)fail()})
 function home(){
- return '<header><b class="brand">HARPEX</b><small>'+date(Date.now(),'long')+'</small></header><h1>Træning</h1>'+mondayReminder()+
+ return '<header><b class="brand">HARPEX</b><small>'+date(Date.now(),'long')+'</small></header><h1>Træning</h1>'+weightReminder()+
  programs.map((p,i)=>{
  const last=historyRows.findLast(s=>s.name===p.name),draft=book.drafts[i]
  return `<article class="program"><div class="row"><h2>${p.name}</h2><small>${p.items.length} øvelser · ${p.items.reduce((n,e)=>n+e.count,0)} sæt</small></div>

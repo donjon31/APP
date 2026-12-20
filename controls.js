@@ -47,14 +47,14 @@ document.addEventListener('click',event=>{
    save()
   }
   edit=active=null;break
- case 'weigh':page=1;active=detail=edit=null;group=3;weightDay=index||monday();break
+ case 'weigh':page=1;active=detail=edit=null;group=3;weightDay=index||localDay(Date.now());break
  case 'saveWeight':return saveWeight()
  case 'removeWeight':
   if(!confirm('Slet vejningen den '+date(weightDay)+'?'))return
   book.weights[weightDay]=null
   if(!save())return
-  weightDay=monday();break
- case 'group':group=i;if(i===3){weightDay=monday();break}
+  weightDay=localDay(Date.now());break
+ case 'group':group=i;if(i===3){weightDay=localDay(Date.now());break}
  exercise=programs[i].items[0].id;metric=mode='';break
  case 'period':period=i;return render(true)
  case 'filter':filter=i;break
@@ -81,10 +81,15 @@ root.oninput=({target:t})=>{
  if(!edit)save()
 }
 root.onchange=({target:t})=>{
+ if(t.id==='weighWeekday'){
+  book.weighWeekday=Number(t.value)
+  if(save())toast('Vejedag gemt')
+  return
+ }
  if(t.id==='weightDay'){
-  if(!t.value||t.value>monday()||new Date(t.value+'T12:00:00').getDay()!==1){
+  if(!t.value||t.value>localDay(Date.now())){
    t.value=weightDay
-   return toast('Vælg en mandag, der ikke ligger i fremtiden')
+   return toast('Vælg i dag eller en tidligere dato')
   }
   weightDay=t.value
  }

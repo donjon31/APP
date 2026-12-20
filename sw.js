@@ -1,4 +1,4 @@
-const CACHE='harpex-quiet-strength-2';
+const CACHE='harpex-quiet-strength-3';
 const BASE=self.registration.scope;
 const ASSETS=["", "index.html", "app.html", "app.html?v=strength", "simulator.css?v=harpex-v3", "simulator.js?v=5", "manifest.webmanifest", "harpex-icon.svg", "harpex-icon-192.png", "harpex-icon-512.png", "strength.css", "strength.js", "journal.js", "progression.js", "controls.js", "fonts/geist-mono-400.woff2", "fonts/geist-mono-500.woff2", "fonts/geist-500.woff2", "fonts/geist-400.woff2", "fonts/geist-600.woff2"].map(path=>BASE+path);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));self.skipWaiting()});

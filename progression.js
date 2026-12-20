@@ -64,16 +64,13 @@ function graph(pts,m,e){
 }
 
 const oldWeights={}
-function monday(){
- const now=new Date()
- now.setDate(now.getDate()-(now.getDay()+6)%7)
- return localDay(now)
-}
+const weekdays=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag']
+function weighWeekday(){return book.weighWeekday??1}
 let weightDay=''
 function measurements(){return {...oldWeights,...book.weights}}
-function mondayReminder(){
- if(new Date().getDay()!==1||measurements()[monday()])return ''
- return btn('weigh','<span>Mandagsvejning</span><strong>Indtast vægt →</strong>','row reminder')
+function weightReminder(){
+ if(new Date().getDay()!==weighWeekday()||measurements()[localDay(Date.now())])return ''
+ return btn('weigh','<span>Vejedag i dag</span><strong>Indtast vægt →</strong>','row reminder')
 }
 function weightPage(){
  const values=measurements(),kg=values[weightDay]
@@ -81,8 +78,9 @@ function weightPage(){
   day,session:{start:Date.parse(day+'T12:00:00')},v:values[day]
  }))
  const first=pts[0],last=pts.at(-1),prev=pts.at(-2)
- const form=`<article class="weigh"><h3>Mandagsvejning</h3>
- <label>Mandag<input type="date" id="weightDay" min="1970-01-05" step="7" max="${monday()}" value="${weightDay}"></label>
+ const form=`<article class="weigh"><h3>Vejning</h3>
+ <label>Fast vejedag<select id="weighWeekday">${options(weekdays.map((day,i)=>[(i+1)%7,day]),weighWeekday())}</select></label>
+ <label>Dato<input type="date" id="weightDay" max="${localDay(Date.now())}" value="${weightDay}"></label>
  <div class="row"><input aria-label="Kropsvægt i kg" id="kg" inputmode="decimal" placeholder="Vægt i kg" value="${kg?fmt(kg):''}">
  ${btn('saveWeight',kg?'Gem ændring':'Gem vægt','primary')}</div>
  ${kg?btn('removeWeight','Slet vejning','plain'):''}</article>`
@@ -92,10 +90,11 @@ function weightPage(){
  graph(pts,{id:'bodyweight',unit:'kg'})+choose('period',['1M','3M','6M','1Å','Alt'],period)+
  '<h4>Vejninger</h4>'+pts.reverse().map(p=>{
  const text='<small>'+date(p.session.start,'long')+'</small><span>'+fmt(p.v)+' kg</span>'
- return new Date(p.session.start).getDay()===1?btn('weigh:'+p.day,text+'<small>Ret</small>','entry row'):'<div class="entry row">'+text+'</div>'
+ return btn('weigh:'+p.day,text+'<small>Ret</small>','entry row')
  }).join('')
 }
 function saveWeight(){
+ if(!weightDay||weightDay>localDay(Date.now()))return toast('Vælg i dag eller en tidligere dato')
  const value=document.querySelector('#kg').value.trim()
  if(!/^\d+([.,]\d{1,2})?$/.test(value)||num(value)<=0||num(value)>=1000)return toast('Angiv vægt i kg, fx 82,5')
  book.weights[weightDay]=num(value)

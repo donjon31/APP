@@ -59,7 +59,7 @@ function save(){
 }
 window.addEventListener('storage',e=>{if(e.key===key||e.key==='puls-mvp-v1'||!e.key)fail()})
 function home(){
- return '<header><b class="brand">HARPEX</b><small>'+date(Date.now(),'long')+'</small></header><h1>Træning</h1>'+weightReminder()+
+ return '<header><b class="brand">HARPEX</b><small>'+date(Date.now(),'long')+'</small></header><h1>Træning</h1>'+weightReminder()+rankPanel()+
  programs.map((p,i)=>{
  const last=historyRows.findLast(s=>s.name===p.name),draft=book.drafts[i]
  return `<article class="program"><div class="row"><h2>${p.name}</h2><small>${p.items.length} øvelser · ${p.items.reduce((n,e)=>n+e.count,0)} sæt</small></div>
@@ -94,6 +94,7 @@ function workout(){
 }
 function localDay(t){const d=new Date(t);return new Date(t-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function finish(){
+ const before=tier(activityDays().size)
  const w=working(),sets=w.sets.filter(s=>s.done)
  if(edit&&sets.some(s=>!valid(definition(s),s)))return toast('Tjek tallene i de markerede sæt')
  if(!sets.length)return toast('Markér mindst ét sæt som udført')
@@ -112,8 +113,12 @@ function finish(){
  if(!save())return
  refresh()
  detail=historyRows.find(h=>h.id===w.id)
+ const after=tier(activityDays().size)
+ const promoted=!edit&&after>before
+ yearShown=new Date(w.start).getFullYear();monthShown=null;dayShown=''
  active=edit=null;page=2;filter=0
  render()
+ if(promoted)toast('Ny rang · '+ranks[after][0])
 }
 function historyPage(){
  if(detail){
@@ -127,7 +132,7 @@ function historyPage(){
  }).join('')+'<div class="row">'+btn('edit','Ret træning')+btn('delete','Slet træning','plain')+'</div>'
  }
  let month=''
- return '<h1>Historik</h1>'+choose('filter',['Alle',...names],filter)+(historyRows.slice().reverse().filter(h=>!filter||h.name===names[filter-1]).map(h=>{
+ return '<h1>Historik</h1>'+activityMap()+choose('filter',['Alle',...names],filter)+(historyRows.slice().reverse().filter(h=>!filter||h.name===names[filter-1]).map(h=>{
  const title=new Date(h.start).toLocaleDateString('da-DK',{month:'long',year:'numeric'})
  const heading=month!==title?'<h4>'+title+'</h4>':''
  month=title

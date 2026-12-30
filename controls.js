@@ -23,6 +23,8 @@ document.addEventListener('click',event=>{
  if(!go)return
  const [action,index]=go.split(':'),i=+index,w=working()
  switch(action){
+ case 'ranks':case 'activity':case 'month':case 'year':case 'day':case 'checkin':
+  return activityAction(action,index)
  case 'page':return navigate(i)
  case 'start':start(i);break
  case 'finish':return finish()

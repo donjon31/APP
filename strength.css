@@ -66,3 +66,43 @@ output:not(:empty),aside{position:fixed;bottom:calc(82px + env(safe-area-inset-b
 .weigh select{width:60%;margin:0}.weigh input{font-size:16px;max-width:70%}
 .weigh .row input{flex:1}
 .weigh .plain{color:var(--muted)}
+
+.rank,.activity{background:var(--panel);border:1px solid var(--line);border-radius:18px;margin:12px 0;overflow:hidden}
+.rankButton{width:100%;display:grid;grid-template-columns:74px 1fr 14px;align-items:center;text-align:left;gap:12px;background:linear-gradient(108deg,color-mix(in srgb,var(--metal) 12%,transparent),transparent 65%);padding:10px 12px}
+.rankButton b,.activity b{font-size:20px;letter-spacing:-.035em}
+.rankButton small,.streak span{font-size:12px;font-weight:400}
+.crest{width:100%;display:block}
+.meter{display:block;background:var(--line);height:5px;border-radius:6px;overflow:hidden;margin:6px 0}
+.meter i{display:block;background:var(--metal);height:100%}
+.streak{border-top:1px solid var(--line);width:100%;border-radius:0;background:none;min-height:42px;padding:0 16px}
+.streak span:last-child,.key button,.months button[aria-expanded=true]{color:var(--accent)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 0;text-align:center;padding:12px 4px;font-size:12px}
+.ladder small{display:block;font-size:11px}
+.ladder svg{width:75%;margin:auto}
+.locked svg{filter:saturate(.6);opacity:.58}
+.rank p{padding:10px 16px 16px;line-height:1.5;letter-spacing:0}
+.activity{padding:8px 14px 3px;--mint:#58cbae}
+[data-theme=light] .activity{--mint:#53bf9f}
+.activity button:disabled{opacity:.34}
+.activity .row div button{font-size:24px;width:40px;padding:0;background:none}
+.months,.daygrid,.heat{display:grid}
+.months{grid-template-columns:repeat(12,1fr)}
+.months button{background:none;font-size:clamp(9px,2.7vw,12px);padding:0;min-height:36px;color:var(--muted)}
+.heat{grid-template-columns:repeat(var(--cols),1fr);gap:1.4px}
+.heat i,.key i{background:var(--line);border-radius:1px;aspect-ratio:1}
+.key i{display:inline-block;width:9px}
+.key small,.key button{font-size:12px}
+.heat .future{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.heat .today{background:var(--accent)}
+.activity .trained{background:var(--mint);color:#082c25}
+.daygrid{grid-template-columns:repeat(7,1fr);text-align:center;gap:3px;margin:6px 0 12px}
+.daygrid button{padding:0;min-height:40px}
+.daygrid button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}
+.activity h4{margin-top:12px}
+.activity>.primary,.activity>small{display:block;margin:10px 0 14px}
+@media(prefers-reduced-motion:no-preference){.meter i{animation:fillBar .48s ease-out;transform-origin:left}.ladder svg{animation:appear .3s ease-out}@keyframes fillBar{from{transform:scaleX(0)}}}
+@media(max-width:360px){.rankButton{grid-template-columns:56px 1fr 10px;gap:7px}.rankButton b{font-size:17px}.activity{padding-inline:9px}}
+.program{padding:14px 16px}
+.program .bottom{margin-top:10px}
+.reminder~.program{padding-block:11px}
+.reminder~.program .bottom{margin-top:5px}

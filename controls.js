@@ -1,8 +1,9 @@
-const icons=['M2 9v6m3-9v12m14-12v12m3-9v6M5 12h14','M3 18l7-7 4 3 7-9m-6 0h6v6','M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v6l4 2']
+const icons=['M2 9v6m3-9v12m14-12v12m3-9v6M5 12h14','M3 18l7-7 4 3 7-9m-6 0h6v6','M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v6l4 2','M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0']
+let returnPage=2,profileView=0
 function render(stay=false){
  const pos=scrollY
- root.innerHTML=working()?workout():[home,progression,historyPage][page]()
- nav.innerHTML=['Træning','Progression','Historik'].map((name,i)=>btn('page:'+i,`<svg width="23" height="23" viewBox="0 0 24 24"><path d="${icons[i]}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"/></svg>${name}`,page===i?'selected':'')).join('')
+ root.innerHTML=working()?workout():[home,progression,historyPage,profilePage][page]()
+ nav.innerHTML=['Træning','Progression','Historik','Min profil'].map((name,i)=>btn('page:'+i,`<svg width="23" height="23" viewBox="0 0 24 24"><path d="${icons[i]}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"/></svg>${name}`,page===i?'selected':'')).join('')
  const chart=document.querySelector('#chart')
  if(chart)chart.onpointerdown=chart.onpointermove=inspectPoint
  scrollTo(0,stay?pos:0)
@@ -14,6 +15,7 @@ function toast(message){
  clearTimeout(timeout);timeout=setTimeout(()=>box.textContent='',3000)
 }
 function navigate(i){
+ document.querySelector('output').textContent=''
  if(edit&&!confirm('Forlad uden at gemme rettelser?'))return
  page=i;active=detail=edit=null
  render()
@@ -23,7 +25,14 @@ document.addEventListener('click',event=>{
  if(!go)return
  const [action,index]=go.split(':'),i=+index,w=working()
  switch(action){
- case 'ranks':case 'activity':case 'month':case 'year':case 'day':case 'checkin':
+ case 'goalSave':case 'goalRemove':return updateGoal(action==='goalRemove')
+ case 'goalOpen':
+  group=programs.findIndex(p=>p.items.some(e=>e.id===index))
+  exercise=index;metric=mode=''
+  return navigate(1)
+ case 'skipRest':delete w.rest;save();return render(true)
+ case 'profile':profileView=i;break
+ case 'muscle':case 'ranks':case 'month':case 'year':case 'day':case 'checkin':
   return activityAction(action,index)
  case 'page':return navigate(i)
  case 'start':start(i);break
@@ -32,7 +41,12 @@ document.addEventListener('click',event=>{
   const s=w.sets[i]
   if(!s.done&&!valid(definition(s),s))return toast('Tjek belastning og antal. Brug positive tal.')
   s.done=!s.done
-  if(!edit)save()
+  if(!edit){
+   const seconds=book.restSeconds??90
+   if(s.done&&seconds&&w.sets.some(set=>!set.done))w.rest={index:i,end:Date.now()+seconds*1000}
+   else if(s.done||w.rest?.index===i)delete w.rest
+   save()
+  }
   return render(true)
  }
  case 'reuse':{
@@ -60,8 +74,8 @@ document.addEventListener('click',event=>{
  exercise=programs[i].items[0].id;metric=mode='';break
  case 'period':period=i;return render(true)
  case 'filter':filter=i;break
- case 'open':detail=historyRows[i];page=2;break
- case 'back':detail=null;break
+ case 'open':returnPage=page;detail=historyRows[i];page=2;break
+ case 'back':page=returnPage;detail=null;break
  case 'edit':edit=structuredClone(detail);break
  case 'delete':
   if(!confirm('Slet denne træning fra historik og progression?'))return
@@ -83,6 +97,14 @@ root.oninput=({target:t})=>{
  if(!edit)save()
 }
 root.onchange=({target:t})=>{
+ if(t.id==='restSeconds'){
+  const seconds=Number(t.value),previous=book.restSeconds??90
+  book.restSeconds=seconds
+  if(!seconds||active.rest?.end<=Date.now())delete active.rest
+  else if(active.rest)active.rest.end+=(seconds-previous)*1000
+  save();return render(true)
+ }
+ if(t.id==='muscle'){selectedMuscle=t.value;return render(true)}
  if(t.id==='weighWeekday'){
   book.weighWeekday=Number(t.value)
   if(save())toast('Vejedag gemt')
@@ -104,7 +126,16 @@ root.onchange=({target:t})=>{
 root.onfocusin=e=>{
  if(e.target.matches('input'))setTimeout(()=>{if(document.activeElement===e.target)e.target.scrollIntoView({block:'center'})},240)
 }
-setInterval(()=>{const t=document.querySelector('time');if(t&&active)t.textContent=duration(Date.now()-active.start)},1000)
+setInterval(()=>{
+ const remaining=document.querySelector('#remaining')
+ if(remaining&&active){
+  const label=restLabel(active)
+  if(label!==remaining.textContent){
+   remaining.textContent=label
+   if(label==='Klar ✓')toast('Pausen er slut')
+  }
+ }
+ const t=document.querySelector('time');if(t&&active)t.textContent=duration(Date.now()-active.start)},1000)
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.data?.type!=='harpex-simulator')return
  if(e.data.action==='home')navigate(0)

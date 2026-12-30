@@ -59,7 +59,7 @@ function save(){
 }
 window.addEventListener('storage',e=>{if(e.key===key||e.key==='puls-mvp-v1'||!e.key)fail()})
 function home(){
- return '<header><b class="brand">HARPEX</b><small>'+date(Date.now(),'long')+'</small></header><h1>Træning</h1>'+weightReminder()+rankPanel()+
+ return '<header><b class="brand">HARPEX</b><small>'+date(Date.now(),'long')+'</small></header><h1>Træning</h1>'+weightReminder()+
  programs.map((p,i)=>{
  const last=historyRows.findLast(s=>s.name===p.name),draft=book.drafts[i]
  return `<article class="program"><div class="row"><h2>${p.name}</h2><small>${p.items.length} øvelser · ${p.items.reduce((n,e)=>n+e.count,0)} sæt</small></div>
@@ -73,15 +73,49 @@ function start(i){
  save()
 }
 const working=()=>edit||active
+function liftedKg(sets){
+ return sets.reduce((sum,s)=>{
+  const e=catalog[s.id]
+  if(!s.done||!e||!(e.type==='lift'||e.type==='bar'&&s.mode==='total')||!valid(e,s))return sum
+  return sum+num(s.k)*Number(s.r)
+ },0)
+}
+function volumeComparison(sets){
+ const total=liftedKg(sets)
+ if(!total)return ''
+ const examples=[
+  [2,'en ananas'],[4,'en kat'],[6,'en bowlingkugle'],[8,'en stor vandmelon'],
+  [10,'en håndbagagekuffert'],[12,'en racercykel med udstyr'],[15,'en bycykel'],
+  [20,'en fyldt kuffert'],[25,'en elcykel'],[30,'en labrador'],[35,'en stor schæfer'],
+  [40,'en sæk cement på 40 kg'],[50,'en stor hund'],[60,'en vaskemaskine'],
+  [75,'et køleskab'],[90,'en struds'],[110,'en stor panda'],[130,'en scooter'],
+  [150,'en motorcykel'],[180,'en hanløve'],[210,'en gorilla'],[250,'en tiger'],
+  [300,'en firhjulet ATV'],[350,'et flygel'],[400,'en pony'],[500,'en ridehest'],
+  [600,'en voksen okse'],[700,'en isbjørn på den store side'],[800,'en bison'],
+  [900,'en kompakt bybil'],[1000,'en lille bil'],[1200,'en giraf'],[1500,'en personbil'],
+  [1800,'en stor elbil'],[2100,'en SUV'],[2500,'et næsehorn'],[3000,'en stor varevogn'],
+  [3500,'en autocamper'],[4000,'en asiatisk elefant'],[5000,'en afrikansk elefant'],
+  [6000,'en stor han-elefant'],[7000,'en stor traktor'],[8500,'en tom lastbil'],
+  [10000,'to afrikanske elefanter'],[12000,'en bybus'],[15000,'tre afrikanske elefanter'],
+  [18000,'en ledbus'],[20000,'fire afrikanske elefanter'],[25000,'fem afrikanske elefanter'],
+  [30000,'en pukkelhval'],[40000,'en fuldt lastet sættevogn med trækker'],
+  [50000,'ti afrikanske elefanter'],[60000,'en stor kaskelot'],[80000,'et lokomotiv'],
+  [100000,'en blåhval']
+ ]
+ const [weight,example]=examples.reduce((a,b)=>Math.abs(total-b[0])<Math.abs(total-a[0])?b:a)
+ const comparison=Math.abs(total-weight)<=weight*.2?example:total>=5000?fmt(total/5000)+' elefanter':fmt(total)+' liter vand'
+ return '<div class="volume"><b>'+fmt(total)+' kg samlet</b><small>Det svarer cirka til vægten af '+comparison+'.</small></div>'
+}
 function workout(){
  const w=working(),done=w.sets.filter(s=>s.done).length
  return `<section class="sticky"><div class="row"><h2>${esc(w.name)}</h2>${btn('finish',edit?'Gem rettelser':'Afslut træning','primary')}</div>
- ${edit?'<label>Dato <input id="date" type="date" max="${localDay(Date.now())}" value="'+localDay(edit.start)+'"></label>':`<div class="row"><small id="count">${done}/${w.sets.length} sæt gennemført</small><time>${duration(Date.now()-w.start)}</time></div><progress value="${done}" max="${w.sets.length}"></progress>`}</section>
+ ${edit?'<label>Dato <input id="date" type="date" max="${localDay(Date.now())}" value="'+localDay(edit.start)+'"></label>':`<div class="row"><small id="count">${done}/${w.sets.length} sæt gennemført</small><time>${duration(Date.now()-w.start)}</time></div><progress value="${done}" max="${w.sets.length}"></progress>${restPanel(w)}`}</section>
  ${[...new Set(w.sets.map(s=>s.id))].map(id=>{
  const e=definition(w.sets.find(s=>s.id===id)),spec=programs.find(p=>p.name===w.name)?.items.find(x=>x.id===id)
  const last=historyRows.findLast(h=>h.sets.some(s=>s.id===id))?.sets.filter(s=>s.id===id)||[]
  const rows=w.sets.flatMap((s,i)=>s.id===id?[i]:[])
  return `<article><h3>${esc(e.name)}</h3><small>${!edit&&spec?spec.count+' × '+spec.target+(timed(e)?' sek.':' reps')+' '+spec.note:''}</small>
+ ${!edit&&book.goals?.[id]?'<small class="block">Mål · '+fmt(book.goals[id])+' '+goalUnit(e)+'</small>':''}
  ${!edit&&last.length?`<div class="row previous"><small>Sidst · ${last.map(s=>esc(label(e,s))).join(' / ')}</small>${btn('reuse:'+rows[0],'Genbrug')}</div>`:''}
  <div class="grid ${e.id==='broad'?'wide':''}"><small>Sæt</small><small>${e.id==='hold'?'Kg/hånd':'Kg'}</small><small>${timed(e)?'Sek.':'Reps'}</small>${e.id==='broad'?'<small>Cm</small>':''}<small>Udført</small></div>
  ${rows.map((i,j)=>{
@@ -89,12 +123,13 @@ function workout(){
  const input=(k,title)=>`<input autocomplete="off" aria-label="${esc(e.name)} sæt ${j+1} ${title}" data-index="${i}" data-field="${k}" inputmode="${k==='r'?'numeric':'decimal'}" placeholder="–" value="${esc(s[k])}" ${s.done&&!edit||k==='k'&&s.mode==='body'?'disabled':''}>`
  return `${choices.length?`<select aria-label="Belastning sæt ${j+1}" data-index="${i}" data-field="mode" ${s.done&&!edit?'disabled':''}>${options(choices.map(k=>[k,modes[k]]),s.mode)}</select>`:''}
  <div class="grid ${e.id==='broad'?'wide':''} ${s.done?'complete':''}"><small>${j+1}</small>${input('k','kg')}${input('r',timed(e)?'sekunder':'reps')}${e.id==='broad'?input('d','cm'):''}<button aria-label="Sæt ${j+1} udført" aria-pressed="${s.done}" data-go="check:${i}">✓</button></div>`
- }).join('')}</article>`
+ }).join('')}${edit?'':volumeComparison(rows.map(i=>w.sets[i]))}</article>`
  }).join('')}${btn('discard',edit?'Annuller rettelser':'Kassér kladde','plain')}`
 }
 function localDay(t){const d=new Date(t);return new Date(t-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function finish(){
- const before=tier(activityDays().size)
+ const previous=edit?null:rewards()
+ const before=tier(currentBody().score)
  const w=working(),sets=w.sets.filter(s=>s.done)
  if(edit&&sets.some(s=>!valid(definition(s),s)))return toast('Tjek tallene i de markerede sæt')
  if(!sets.length)return toast('Markér mindst ét sæt som udført')
@@ -106,6 +141,7 @@ function finish(){
   d.setHours(old.getHours(),old.getMinutes(),old.getSeconds(),old.getMilliseconds())
   w.start=+d
  }else{
+  delete w.rest
   w.duration=Date.now()-w.start
   delete book.drafts[names.indexOf(w.name)]
  }
@@ -113,17 +149,25 @@ function finish(){
  if(!save())return
  refresh()
  detail=historyRows.find(h=>h.id===w.id)
- const after=tier(activityDays().size)
+ const after=tier(currentBody().score)
  const promoted=!edit&&after>before
  yearShown=new Date(w.start).getFullYear();monthShown=null;dayShown=''
+ if(!edit)returnPage=2
  active=edit=null;page=2;filter=0
  render()
- if(promoted)toast('Ny rang · '+ranks[after][0])
+ if(previous){
+  const now=rewards(),newBadges=now.won.filter(b=>!previous.won.some(old=>old.title===b.title))
+  const messages=['+'+(now.xp-previous.xp)+' XP']
+  if(now.level>previous.level)messages.push('Level '+now.level)
+  if(promoted)messages.push('Ny rang · '+ranks[after][0])
+  if(newBadges.length)messages.push('🏅 '+newBadges.map(b=>b.title).join(', '))
+  toast(messages.join(' · '))
+ }
 }
 function historyPage(){
  if(detail){
  const h=detail
- return btn('back','← Historik','plain')+'<h1>'+esc(h.name)+'</h1><p>'+date(h.start,'long')+(h.duration?' · '+duration(h.duration):'')+'</p>'+
+ return btn('back',returnPage===3?'← Min profil':returnPage===1?'← Progression':'← Historik','plain')+'<h1>'+esc(h.name)+'</h1><p>'+date(h.start,'long')+(h.duration?' · '+duration(h.duration):'')+'</p>'+volumeComparison(h.sets)+
  [...new Set(h.sets.map(s=>s.id))].map(id=>{
  const sets=h.sets.filter(s=>s.id===id),e=definition(sets[0])
  const pr=prs.get(h.id).filter(r=>r.e.id===id)
@@ -132,10 +176,10 @@ function historyPage(){
  }).join('')+'<div class="row">'+btn('edit','Ret træning')+btn('delete','Slet træning','plain')+'</div>'
  }
  let month=''
- return '<h1>Historik</h1>'+activityMap()+choose('filter',['Alle',...names],filter)+(historyRows.slice().reverse().filter(h=>!filter||h.name===names[filter-1]).map(h=>{
+ return '<h1>Historik</h1>'+choose('filter',['Alle',...names],filter)+(historyRows.slice().reverse().filter(h=>!filter||h.name===names[filter-1]).map(h=>{
  const title=new Date(h.start).toLocaleDateString('da-DK',{month:'long',year:'numeric'})
  const heading=month!==title?'<h4>'+title+'</h4>':''
  month=title
- return heading+btn('open:'+historyRows.indexOf(h),`<div>${esc(h.name)}<small class="block">${new Set(h.sets.map(s=>s.id)).size} øvelser · ${h.sets.length} sæt</small></div><small>${date(h.start)}　›</small>`,'entry row')
+ return heading+btn('open:'+historyRows.indexOf(h),`<div>${esc(h.name)}<small class="block">${new Set(h.sets.map(s=>s.id)).size} ${new Set(h.sets.map(s=>s.id)).size===1?'øvelse':'øvelser'} · ${h.sets.length} sæt</small></div><small>${date(h.start)}　›</small>`,'entry row')
  }).join('')||'<p class="empty">Ingen gemte træninger endnu.</p>')
 }

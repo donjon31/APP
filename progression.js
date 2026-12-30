@@ -5,6 +5,7 @@ function progression(){
  if(group===3)return html+weightPage()
  html+=
  '<select id="exercise" aria-label="Øvelse">'+options(programs[group].items.map(x=>[x.id,x.name]),exercise)+'</select>'
+ html+=goalPanel(e)
  const all=historyRows.flatMap(session=>{
   const sets=session.sets.filter(s=>s.id===exercise)
   return sets.length?[{session,sets}]:[]

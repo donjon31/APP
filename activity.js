@@ -1,7 +1,7 @@
 const ranks=[
- ['Start',0,'#93b7ed'],['Bronze',1,'#e99e68'],['Sølv',5,'#c7d7e7'],
- ['Guld',15,'#f8cb68'],['Platin',30,'#6ed8bf'],['Diamant',60,'#85bdff'],
- ['Champion',100,'#c2a1ff'],['Titan',200,'#ff8979'],['Legende',365,'#ffd46a']
+ ['Start',0,'#93b7ed'],['Bronze',1,'#e99e68'],['Sølv',10,'#c7d7e7'],
+ ['Guld',22,'#f8cb68'],['Platin',35,'#6ed8bf'],['Diamant',50,'#85bdff'],
+ ['Champion',65,'#c2a1ff'],['Titan',80,'#ff8979'],['Legende',95,'#ffd46a']
 ]
 let yearShown=new Date().getFullYear(),monthShown=null,dayShown='',rankOpen=false
 function activityDays(){
@@ -36,18 +36,22 @@ function crest(i){
  ${i>=3?'<path fill="white" d="M50 16l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>':''}
  </svg>`
 }
+function profilePage(){
+ const days=activityDays(),run=weeklyRun(days,localDay(Date.now()))
+ return '<h1>Min profil</h1>'+choose('profile',['Styrke','Træningsdage','Balance'],profileView)+
+ (profileView===2?balancePage():profileView?'<div class="row weekly"><b>'+run+' uge'+(run===1?'':'r')+' i træk</b><small>'+days.size+' dage i alt</small></div>'+activityMap()+'<p>Mindst én træningsdag om ugen holder serien i gang. Tryk på en måned for at se eller markere dage.</p>':rewardsPanel()+rankPanel())
+}
 function rankPanel(){
- const days=activityDays(),n=days.size,i=tier(n),[name,min,color]=ranks[i],next=ranks[i+1]
- const run=weeklyRun(days,localDay(Date.now()))
+ const {score:n,groups}=currentBody(),i=tier(n),[name,min,color]=ranks[i],next=ranks[i+1]
  const remain=next?next[1]-n:0
  return `<section class="rank" style="--metal:${color}">
  <button class="rankButton" data-go="ranks" aria-expanded="${rankOpen}">${crest(i)}
- <span><span class="row"><b>${name}</b><small>${n} træningsdag${n===1?'':'e'}</small></span>
+ <span><span class="row"><b>${name}</b><small>${n} / 100 pt.</small></span>
  <span class="meter"><i style="width:${next?100*(n-min)/(next[1]-min):100}%"></i></span>
- <small>${next?remain+' dag'+(remain===1?'':'e')+' til '+next[0]:'Højeste rang'}</small></span><span>${rankOpen?'−':'+'}</span></button>
- ${rankOpen?`<div class="ladder">${ranks.slice(1).map(([title,target],j)=>`<div class="${n<target?'locked':''}">${crest(j+1)}<b>${title}</b><small>${target} dag${target===1?'':'e'}</small></div>`).join('')}</div>
- <p>Én dag tæller én gang, uanset antal pas. Træn mindst én gang om ugen for at holde din serie. Din rang beholdes i pauser.</p>`:''}
- <button class="row streak" data-go="activity"><span>${run?run+' uge'+(run===1?'':'r')+' i træk':'Start din ugeserie'}</span><span>Se træningsår ›</span></button></section>`
+ <small>${next?remain+' pt. til '+next[0]:'Højeste rang'}</small></span><span>${rankOpen?'−':'+'}</span></button>
+ ${rankOpen?`<div class="ladder">${ranks.slice(1).map(([title,target],j)=>`<div class="${n<target?'locked':''}">${crest(j+1)}<b>${title}</b><small>${target} pt.</small></div>`).join('')}</div>
+ <p>Din ugeserie tæller uger med træning. Kun løft og hold tæller til din rang.</p>`:''}
+ ${bodyPanel(groups)}</section>`
 }
 const months=['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec']
 function activityMap(){
@@ -85,8 +89,9 @@ function monthGrid(days,today){
 }
 function activityAction(action,index){
  switch(action){
+ case 'muscle':selectedMuscle=index;return render(true)
  case 'ranks':rankOpen=!rankOpen;return render(true)
- case 'activity':page=2;filter=0;yearShown=new Date().getFullYear();monthShown=null;dayShown='';return render()
+
  case 'year':yearShown+=Number(index);monthShown=null;dayShown='';break
  case 'month':monthShown=monthShown===Number(index)?null:Number(index);dayShown='';break
  case 'day':dayShown=index;break

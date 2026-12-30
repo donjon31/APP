@@ -1,0 +1,103 @@
+// Personal records use actual sets, independently of estimated strength ranks.
+function goalUnit(e){
+ if(e.type==='body')return 'reps med kropsvægt'
+ if(e.id==='hold')return 'kg pr. hånd'
+ if(e.id==='dead'||e.id==='trapjump')return 'kg inkl. stang'
+ if(e.id==='broad')return 'cm'
+ if(timed(e))return 'sek.'
+ return explosive(e)?'reps':'kg'
+}
+function goalResult(e){
+ const target=book.goals?.[e.id]
+ let best=0
+ for(const h of historyRows)for(const s of h.sets){
+  if(s.id!==e.id||!valid(e,s)||s.mode==='unknown')continue
+  if(e.type==='body'&&s.mode!=='body'||e.type.endsWith('bar')&&s.mode!=='total')continue
+  const value=e.id==='broad'?num(s.d):e.type==='body'||e.id==='plank'||['pogo','bounds'].includes(e.id)?num(s.r):num(s.k)
+  best=Math.max(best,value)
+ }
+ return {target,best,percent:target?Math.min(100,Math.floor(best*100/target)):0}
+}
+function goalPanel(e){
+ const {target,best,percent}=goalResult(e),unit=goalUnit(e)
+ return `<details class="goal"><summary>${target?
+ `<div class="row"><b>${best?fmt(best):'–'} / ${fmt(target)} ${unit}</b><span>${percent===100?'Nået ✓':percent+' %'}</span></div>
+ <progress value="${percent}" max="100"></progress><small>Personlig rekord · Rediger mål</small>`:
+ '+ Sæt personligt mål'}</summary>
+ <label for="goal">Dit mål i ${unit}</label>
+ <div class="row"><input id="goal" inputmode="decimal" value="${target||''}">${btn('goalSave','Gem','primary')}${target?btn('goalRemove','Fjern'):''}</div></details>`
+}
+function updateGoal(remove){
+ const input=root.querySelector('#goal').value.trim(),n=num(input)
+ if(!remove&&(!/^\d+([.,]\d{1,2})?$/.test(input)||!Number.isFinite(n)||n<=0||
+ (/^(reps|sek)/.test(goalUnit(catalog[exercise]))&&!Number.isInteger(n))))
+  return toast('Angiv et positivt mål. Brug hele reps og sekunder.')
+ book.goals??={}
+ if(remove)delete book.goals[exercise]
+ else book.goals[exercise]=n
+ if(save())render(true)
+}
+function balancePage(){
+ const groups=Object.values(muscles).map(([name,map])=>{
+  const ids=Object.keys(map),goals=ids.filter(id=>book.goals?.[id])
+  const measured=goals.map(id=>({id,...goalResult(catalog[id])})).filter(x=>x.best).sort((a,b)=>a.percent-b.percent)
+  const score=measured.length?Math.round(measured.reduce((sum,g)=>sum+g.percent,0)/measured.length):null
+  const id=measured[0]?.id||goals[0]||ids[0]
+  return {name,id,score,hasGoal:goals.length>0}
+ })
+ return '<h3>Muskelbalance</h3><p>Gennemsnit af dine mål med registrerede sæt. Tryk på en muskelgruppe for at se øvelsen længst fra målet.</p>'+
+ groups.sort((a,b)=>(a.score??101)-(b.score??101)).map(({name,id,score,hasGoal})=>
+ btn('goalOpen:'+id,`<div class="row"><b>${name}</b><span>${score===null?hasGoal?'Afventer sæt':'Sæt mål':score+' %'} ›</span></div>
+ <small>${catalog[id].name}</small>${score===null?'':`<progress value="${score}" max="100"></progress>`}`,'entry balance')).join('')
+}
+function restLabel(w){
+ return w.rest?Date.now()>=w.rest.end?'Klar ✓':duration(w.rest.end-Date.now()+999):'Pause'
+}
+function restPanel(w){
+ const seconds=book.restSeconds??90
+ return `<div class="row rest"><b id="remaining" role="timer">${restLabel(w)}</b>
+ <select aria-label="Automatisk pause" id="restSeconds">${options([0,30,60,90,120,150,180,240,300].map(n=>[n,n?duration(n*1000):'Fra']),seconds)}</select>
+ ${w.rest?btn('skipRest','Spring over','plain'):''}</div>`
+}
+
+// Derived from saved history so corrections and deletions never duplicate XP.
+function rewards(){
+ const sessions=historyRows.filter(h=>h.sets.length&&Number.isFinite(h.start)&&localDay(h.start)<=localDay(Date.now()))
+ const sets=sessions.flatMap(h=>h.sets)
+ const xp=sessions.length*25+sets.length*5
+ const tracks=[
+  ['Pas',sessions.length,[1,5,10,25,50,100,200,500],['Første pas','Godt i gang','Tocifret','Fast inventar','Halvt hundrede','Hundrede pas','Veteran','Legende']],
+  ['Sæt',sets.length,[10,50,100,500,1000,5000],['Ti på tavlen','Håndværk','Sæt for sæt','Maskinen','Tusind sæt','Ustoppelig']],
+  ['Kg løftet',liftedKg(sets),[1000,10000,50000,100000,500000,1000000],['Første ton','Ti tons','Sværvægter','Hundrede tons','Halv million','Millionklubben']],
+  ['Pas med rekord',sessions.filter(h=>prs.get(h.id)?.length).length,[1,5,10,25,50,100],['Nyt personligt bedste','Rekordjagt','Ti gennembrud','Grænsebryder','Stærkere igen','Rekordmester']]
+ ]
+ const badges=tracks.flatMap(([label,value,marks,titles])=>marks.map((mark,i)=>({
+  title:titles[i],label,value,mark,won:value>=mark
+ })))
+ const goals=Object.keys(book.goals||{}).filter(id=>catalog[id]).map(id=>{
+  const e=catalog[id],{best,target}=goalResult(e)
+  return {id,title:e.name,label:goalUnit(e),value:best,mark:target,won:best>=target}
+ })
+ const all=[...goals,...badges]
+ const next=[...goals,...tracks.map(([label])=>badges.find(b=>b.label===label&&!b.won)).filter(Boolean)]
+  .filter(b=>!b.won).sort((a,b)=>b.value/b.mark-a.value/a.mark)
+ return {xp,level:1+Math.floor(xp/200),next,all,won:all.filter(b=>b.won)}
+}
+function rewardsPanel(){
+ const {xp,level,next,won,all}=rewards()
+ const line=b=>`<div class="award ${b.won?'earned':''}">
+ <span aria-hidden="true">${b.won?'✓':'◇'}</span><div><b>${esc(b.title)}</b>
+ <small>${b.id?fmt(b.value)+' / '+fmt(b.mark)+' '+b.label:b.label+' · '+fmt(b.value)+' / '+fmt(b.mark)}</small>
+ ${b.won?'':`<progress value="${b.value}" max="${b.mark}"></progress>`}</div></div>`
+ return `<details class="rewards"><summary>
+ <div class="row"><b>Level ${level}</b><small>${200-xp%200} XP til næste level</small></div>
+ <progress value="${xp%200}" max="200"></progress>
+ <div class="row"><small>${next.length?'Næste · '+esc(next[0].title):'Alle mål nået'}</small><b>${won.length}/${all.length} mærker</b></div></summary>
+ <p>${fmt(xp)} XP i alt · 25 XP pr. gemt pas og 5 XP pr. sæt. Ét level kræver 200 XP.</p>
+ <h4>Næste milepæle</h4>${next.map(line).join('')||'Alle nået'}
+ <p>Tilføj dine egne mål under Progression. Kun løft med kendt vægt tæller til samlet kg.</p>
+ <h4>Personlige achievements</h4>
+ ${won.map(line).join('')||'<small>Gem dit første pas for at få dit første mærke.</small>'}
+ <details><summary>Alle kommende mærker</summary>${all.filter(b=>!b.won).map(line).join('')||'Alle nået'}</details>
+ </details>`
+}

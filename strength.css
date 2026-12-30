@@ -27,9 +27,9 @@ button:active{transform:scale(.97)}
 .primary span{padding-left:6px;font-size:17px}
 nav{position:fixed;bottom:0;inset-inline:0;background:var(--bg);border-top:1px solid var(--line);padding:5px 8px calc(5px + env(safe-area-inset-bottom));z-index:3}
 nav button{background:none;color:var(--muted);font-size:12px;flex:1;padding:6px 0;display:grid;justify-items:center;gap:4px}
-nav button:nth-child(2){color:var(--accent)}
+
 nav .selected{background:var(--field);color:var(--ink)}
-nav button.selected:nth-child(2){background:color-mix(in srgb,var(--accent) 15%,var(--panel))}
+nav button.selected{color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--panel))}
 .tabs{background:var(--panel);padding:4px;gap:2px;border-radius:14px;margin-bottom:12px}
 .tabs button{flex:1;background:none;color:var(--muted);padding:0;font-size:13px}
 .tabs .on{background:var(--field);color:var(--accent)}
@@ -106,3 +106,51 @@ output:not(:empty),aside{position:fixed;bottom:calc(82px + env(safe-area-inset-b
 .program .bottom{margin-top:10px}
 .reminder~.program{padding-block:11px}
 .reminder~.program .bottom{margin-top:5px}
+.bodyPanel{padding:0 14px}
+.figures{display:flex;justify-content:center;gap:6%;padding:14px 0;background:radial-gradient(ellipse,#34445c33,transparent 72%)}
+.athlete{width:44%;max-height:320px}
+.athlete [data-go]{cursor:pointer}
+
+.bodyPanel .lift{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.bodyPanel summary{cursor:pointer;padding:14px 0;color:var(--accent);font-size:14px}
+.bodyPanel details p{padding:0 0 12px}
+@media(prefers-reduced-motion:no-preference){}
+
+.weekly{padding:10px 4px 2px}
+.activity+p{line-height:1.55;padding:0 4px}
+.bodyHint{display:block;text-align:center;padding-top:12px}
+.bodyPanel{padding-bottom:8px}
+.figures{padding:6px 0}
+.athlete{max-height:340px;width:48%}.figures{gap:2%}
+@media(max-width:360px){nav{gap:2px;padding-inline:4px}nav button{font-size:11px}}
+
+.athlete path:not([data-go]),output{pointer-events:none}
+
+.volume{border-left:3px solid var(--accent);padding:3px 12px;margin:14px 0 4px;font-size:15px}
+.volume small{display:block;margin-top:3px}
+.goal{background:var(--panel);border-radius:12px;padding:13px;margin:6px 0;font-size:14px}
+.goal summary{cursor:pointer;list-style:none;color:var(--accent)}
+.goal summary::-webkit-details-marker{display:none}
+.goal progress,.balance progress{margin:7px 0 3px}
+.goal input{flex:1}
+.goal label{display:block;margin:14px 0 6px}
+.balance span,.rest b{color:var(--accent)}
+.rest{font-size:14px;margin:7px 0 0!important;justify-content:flex-start}
+.rest b{min-width:56px}
+.rest select,.rest button{width:auto;margin:0;min-height:38px;font-size:14px}
+.rest button{margin-left:auto}
+.grid{scroll-margin-top:165px}
+.rewards{background:var(--panel);border-radius:16px;margin-bottom:12px;padding:12px 15px;font-size:14px}
+.rewards summary{cursor:pointer;color:var(--accent)}
+.rewards>summary{list-style:none}
+.rewards>summary::-webkit-details-marker{display:none}
+.rewards>summary .row:last-child b{font-size:12px;white-space:nowrap}
+.rewards>summary .row:last-child b:after{content:' ＋'}
+.rewards[open]>summary .row:last-child b:after{content:' −'}
+.rewards progress{margin:8px 0}
+.rewards p,.rewards details{margin-top:14px;line-height:1.45}
+.award{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.award>div{flex:1}
+.award small{display:block}
+.award>span{display:grid;place-items:center;width:30px;height:32px;background:var(--field);color:var(--accent);clip-path:polygon(50% 0,100% 20%,95% 73%,50% 100%,5% 73%,0 20%)}
+.earned>span{background:#e8c47e;color:#38250b;font-weight:700}

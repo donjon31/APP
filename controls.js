@@ -1,9 +1,10 @@
 const icons=['M2 9v6m3-9v12m14-12v12m3-9v6M5 12h14','M3 18l7-7 4 3 7-9m-6 0h6v6','M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v6l4 2','M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0']
+icons.push('M5 4h14v4a7 7 0 0 1-14 0ZM12 15v5M7 21h10M5 6H2v3l4 3M19 6h3v3l-4 3')
 let returnPage=2,profileView=0
 function render(stay=false){
  const pos=scrollY
- root.innerHTML=working()?workout():[home,progression,historyPage,profilePage][page]()
- nav.innerHTML=['Træning','Progression','Historik','Min profil'].map((name,i)=>btn('page:'+i,`<svg width="23" height="23" viewBox="0 0 24 24"><path d="${icons[i]}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"/></svg>${name}`,page===i?'selected':'')).join('')
+ root.innerHTML=working()?workout():[home,progression,historyPage,profilePage,levelPage][page]()
+ nav.innerHTML=['Træning','Progression','Historik','Profil','Level'].map((name,i)=>btn('page:'+i,`<svg width="23" height="23" viewBox="0 0 24 24"><path d="${icons[i]}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"/></svg>${name}`,page===i?'selected':'')).join('')
  const chart=document.querySelector('#chart')
  if(chart)chart.onpointerdown=chart.onpointermove=inspectPoint
  scrollTo(0,stay?pos:0)
@@ -26,15 +27,14 @@ document.addEventListener('click',event=>{
  const [action,index]=go.split(':'),i=+index,w=working()
  switch(action){
  case 'goalSave':case 'goalRemove':return updateGoal(action==='goalRemove')
- case 'goalOpen':
-  group=programs.findIndex(p=>p.items.some(e=>e.id===index))
-  exercise=index;metric=mode=''
-  return navigate(1)
+ case 'goalOpen':return openLift(index)
+ case 'library':case 'addLift':case 'archiveList':case 'createLift':case 'newLift':case 'track':case 'lift':case 'favourite':case 'archiveLift':case 'assign':case 'single':case 'singleSave':return libraryAction(action,index)
+ case 'stage':compareBody=i===0;return render(true)
  case 'skipRest':delete w.rest;save();return render(true)
- case 'profile':profileView=i;break
+ case 'profile':if(i===3)return navigate(4);profileView=i;break
  case 'muscle':case 'ranks':case 'month':case 'year':case 'day':case 'checkin':
   return activityAction(action,index)
- case 'page':return navigate(i)
+ case 'page':if(i===1&&!edit){liftScreen='list';group=0}return navigate(i)
  case 'start':start(i);break
  case 'finish':return finish()
  case 'check':{
@@ -63,15 +63,16 @@ document.addEventListener('click',event=>{
    save()
   }
   edit=active=null;break
- case 'weigh':page=1;active=detail=edit=null;group=3;weightDay=index||localDay(Date.now());break
+ case 'weigh':liftScreen='list';page=1;active=detail=edit=null;group=3;weightDay=index||localDay(Date.now());break
  case 'saveWeight':return saveWeight()
  case 'removeWeight':
   if(!confirm('Slet vejningen den '+date(weightDay)+'?'))return
   book.weights[weightDay]=null
   if(!save())return
   weightDay=localDay(Date.now());break
- case 'group':group=i;if(i===3){weightDay=localDay(Date.now());break}
- exercise=programs[i].items[0].id;metric=mode='';break
+ case 'group':liftScreen='list';group=i===2?3:0
+ if(group===3)weightDay=localDay(Date.now());else shelf=i
+ break
  case 'period':period=i;return render(true)
  case 'filter':filter=i;break
  case 'open':returnPage=page;detail=historyRows[i];page=2;break
@@ -87,6 +88,12 @@ document.addEventListener('click',event=>{
  render()
 })
 root.oninput=({target:t})=>{
+ if(t.id==='searchLift'){
+  const items=[...root.querySelectorAll('.libraryItem')]
+  for(const item of items)item.hidden=!item.textContent.toLowerCase().includes(t.value.trim().toLowerCase())
+  root.querySelector('#noMatch').hidden=items.some(x=>!x.hidden)
+  return
+ }
  if(!t.dataset.field)return
  const s=working().sets[t.dataset.index]
  s[t.dataset.field]=t.value.trim()
@@ -97,6 +104,7 @@ root.oninput=({target:t})=>{
  if(!edit)save()
 }
 root.onchange=({target:t})=>{
+ if(t.id==='singleMode'){root.querySelector('#loadField').hidden=t.value==='body';return}
  if(t.id==='restSeconds'){
   const seconds=Number(t.value),previous=book.restSeconds??90
   book.restSeconds=seconds

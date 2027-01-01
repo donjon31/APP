@@ -34,6 +34,7 @@ function init(){
    if(entry.type==='Vægt (kg)'&&(!entry.userId||entry.userId===data.userId)&&/^\d{4}-\d{2}-\d{2}$/.test(entry.date)&&Number.isFinite(num(entry.value))&&num(entry.value)>0)
     oldWeights[entry.date]=num(entry.value)
   }
+  loadLibrary()
   legacy=legacySessions(data)
   refresh()
   render()
@@ -155,14 +156,15 @@ function finish(){
  if(!edit)returnPage=2
  active=edit=null;page=2;filter=0
  render()
- if(previous){
+ if(previous)rewardToast(previous,promoted,after)
+}
+function rewardToast(previous,promoted=false,after=0){
   const now=rewards(),newBadges=now.won.filter(b=>!previous.won.some(old=>old.title===b.title))
   const messages=['+'+(now.xp-previous.xp)+' XP']
   if(now.level>previous.level)messages.push('Level '+now.level)
   if(promoted)messages.push('Ny rang · '+ranks[after][0])
   if(newBadges.length)messages.push('🏅 '+newBadges.map(b=>b.title).join(', '))
   toast(messages.join(' · '))
- }
 }
 function historyPage(){
  if(detail){
@@ -176,7 +178,7 @@ function historyPage(){
  }).join('')+'<div class="row">'+btn('edit','Ret træning')+btn('delete','Slet træning','plain')+'</div>'
  }
  let month=''
- return '<h1>Historik</h1>'+choose('filter',['Alle',...names],filter)+(historyRows.slice().reverse().filter(h=>!filter||h.name===names[filter-1]).map(h=>{
+ return '<h1>Historik</h1>'+choose('filter',['Alle',...names,'Test'],filter)+(historyRows.slice().reverse().filter(h=>!filter||(filter===4?h.single:h.name===names[filter-1])).map(h=>{
  const title=new Date(h.start).toLocaleDateString('da-DK',{month:'long',year:'numeric'})
  const heading=month!==title?'<h4>'+title+'</h4>':''
  month=title

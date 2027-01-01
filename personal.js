@@ -48,7 +48,7 @@ function balancePage(){
  return '<h3>Muskelbalance</h3><p>Gennemsnit af dine mål med registrerede sæt. Tryk på en muskelgruppe for at se øvelsen længst fra målet.</p>'+
  groups.sort((a,b)=>(a.score??101)-(b.score??101)).map(({name,id,score,hasGoal})=>
  btn('goalOpen:'+id,`<div class="row"><b>${name}</b><span>${score===null?hasGoal?'Afventer sæt':'Sæt mål':score+' %'} ›</span></div>
- <small>${catalog[id].name}</small>${score===null?'':`<progress value="${score}" max="100"></progress>`}`,'entry balance')).join('')
+ <small>${esc(catalog[id].name)}</small>${score===null?'':`<progress value="${score}" max="100"></progress>`}`,'entry balance')).join('')
 }
 function restLabel(w){
  return w.rest?Date.now()>=w.rest.end?'Klar ✓':duration(w.rest.end-Date.now()+999):'Pause'
@@ -64,12 +64,20 @@ function restPanel(w){
 function rewards(){
  const sessions=historyRows.filter(h=>h.sets.length&&Number.isFinite(h.start)&&localDay(h.start)<=localDay(Date.now()))
  const sets=sessions.flatMap(h=>h.sets)
- const xp=sessions.length*25+sets.length*5
+ const workouts=sessions.filter(h=>!h.single)
+ const weeks=new Map()
+ for(const h of workouts){
+  const week=mondayOf(localDay(h.start))
+  if(!weeks.has(week))weeks.set(week,new Set())
+  weeks.get(week).add(h.name)
+ }
+ const plans=[...weeks.values()].filter(w=>names.every(n=>w.has(n))).length
+ const records=sessions.filter(h=>prs.get(h.id)?.length).length
  const tracks=[
-  ['Pas',sessions.length,[1,5,10,25,50,100,200,500],['Første pas','Godt i gang','Tocifret','Fast inventar','Halvt hundrede','Hundrede pas','Veteran','Legende']],
+  ['Pas',workouts.length,[1,5,10,25,50,100,200,500],['Første pas','Godt i gang','Tocifret','Fast inventar','Halvt hundrede','Hundrede pas','Veteran','Legende']],
   ['Sæt',sets.length,[10,50,100,500,1000,5000],['Ti på tavlen','Håndværk','Sæt for sæt','Maskinen','Tusind sæt','Ustoppelig']],
   ['Kg løftet',liftedKg(sets),[1000,10000,50000,100000,500000,1000000],['Første ton','Ti tons','Sværvægter','Hundrede tons','Halv million','Millionklubben']],
-  ['Pas med rekord',sessions.filter(h=>prs.get(h.id)?.length).length,[1,5,10,25,50,100],['Nyt personligt bedste','Rekordjagt','Ti gennembrud','Grænsebryder','Stærkere igen','Rekordmester']]
+  ['Resultater med rekord',sessions.filter(h=>prs.get(h.id)?.length).length,[1,5,10,25,50,100],['Nyt personligt bedste','Rekordjagt','Ti gennembrud','Grænsebryder','Stærkere igen','Rekordmester']]
  ]
  const badges=tracks.flatMap(([label,value,marks,titles])=>marks.map((mark,i)=>({
   title:titles[i],label,value,mark,won:value>=mark
@@ -81,23 +89,27 @@ function rewards(){
  const all=[...goals,...badges]
  const next=[...goals,...tracks.map(([label])=>badges.find(b=>b.label===label&&!b.won)).filter(Boolean)]
   .filter(b=>!b.won).sort((a,b)=>b.value/b.mark-a.value/a.mark)
- return {xp,level:1+Math.floor(xp/200),next,all,won:all.filter(b=>b.won)}
+ const bonus=badges.filter(b=>b.won).reduce((n,b)=>n+[25,50,75,100,150,200,225,250][tracks.find(t=>t[0]===b.label)[2].indexOf(b.mark)],0)
+ const xp=workouts.length*50+sets.length*2+records*20+plans*75+goals.filter(g=>g.won).length*100+bonus
+ let level=1,progress=xp
+ while(progress>=150+50*level){progress-=150+50*level;level++}
+ return {xp,level,progress,needed:150+50*level,next,all,won:all.filter(b=>b.won)}
 }
-function rewardsPanel(){
- const {xp,level,next,won,all}=rewards()
+function levelPage(){
+ const {xp,level,progress,needed,next,won,all}=rewards()
  const line=b=>`<div class="award ${b.won?'earned':''}">
  <span aria-hidden="true">${b.won?'✓':'◇'}</span><div><b>${esc(b.title)}</b>
  <small>${b.id?fmt(b.value)+' / '+fmt(b.mark)+' '+b.label:b.label+' · '+fmt(b.value)+' / '+fmt(b.mark)}</small>
  ${b.won?'':`<progress value="${b.value}" max="${b.mark}"></progress>`}</div></div>`
- return `<details class="rewards"><summary>
- <div class="row"><b>Level ${level}</b><small>${200-xp%200} XP til næste level</small></div>
- <progress value="${xp%200}" max="200"></progress>
- <div class="row"><small>${next.length?'Næste · '+esc(next[0].title):'Alle mål nået'}</small><b>${won.length}/${all.length} mærker</b></div></summary>
- <p>${fmt(xp)} XP i alt · 25 XP pr. gemt pas og 5 XP pr. sæt. Ét level kræver 200 XP.</p>
+ return `<h1>Level</h1><section class="rewards"><header class="levelHeader">
+ <div class="row"><b>Level ${level}</b><small>${needed-progress} XP til næste level</small></div>
+ <progress value="${progress}" max="${needed}"></progress>
+ <div class="row"><small>${next.length?'Næste · '+esc(next[0].title):'Alle mål nået'}</small><b>${won.length}/${all.length} mærker</b></div></header>
+ <details><summary>${fmt(xp)} XP · Sådan får du point</summary><p>${fmt(xp)} XP i alt · 50 pr. pas, 2 pr. sæt, 20 pr. registrering med rekord. Enkeltløft giver kun sæt og eventuelle bonusser.</p><p>Alle tre programmer i samme uge giver 75 XP. Mærker giver 25–250 XP. Hvert opnået aktivt mål giver 100 XP. Ændringer i mål og historik genberegner XP.</p></details>
  <h4>Næste milepæle</h4>${next.map(line).join('')||'Alle nået'}
  <p>Tilføj dine egne mål under Progression. Kun løft med kendt vægt tæller til samlet kg.</p>
  <h4>Personlige achievements</h4>
  ${won.map(line).join('')||'<small>Gem dit første pas for at få dit første mærke.</small>'}
  <details><summary>Alle kommende mærker</summary>${all.filter(b=>!b.won).map(line).join('')||'Alle nået'}</details>
- </details>`
+ </section>`
 }

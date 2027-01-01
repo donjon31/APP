@@ -1,8 +1,12 @@
 const ranks=[
- ['Start',0,'#93b7ed'],['Bronze',1,'#e99e68'],['Sølv',10,'#c7d7e7'],
- ['Guld',22,'#f8cb68'],['Platin',35,'#6ed8bf'],['Diamant',50,'#85bdff'],
- ['Champion',65,'#c2a1ff'],['Titan',80,'#ff8979'],['Legende',95,'#ffd46a']
+ ['Wood',0,'#b99375'],['Bronze',100,'#e99e68'],['Silver',250,'#c7d7e7'],
+ ['Gold',400,'#f8cb68'],['Platinum',550,'#6ed8bf'],['Diamond',700,'#85bdff'],
+ ['Champion',800,'#c2a1ff'],['Titan',900,'#ff8979'],['Legend',970,'#ffd46a']
 ]
+function rankName(score){
+ const i=tier(score),low=ranks[i][1],end=ranks[i+1]?.[1]||1001
+ return ranks[i][0]+' '+['III','II','I'][Math.floor(3*(score-low)/(end-low))]
+}
 let yearShown=new Date().getFullYear(),monthShown=null,dayShown='',rankOpen=false
 function activityDays(){
  const days=new Set(book.checkins||[])
@@ -39,18 +43,21 @@ function crest(i){
 function profilePage(){
  const days=activityDays(),run=weeklyRun(days,localDay(Date.now()))
  return '<h1>Min profil</h1>'+choose('profile',['Styrke','Træningsdage','Balance'],profileView)+
- (profileView===2?balancePage():profileView?'<div class="row weekly"><b>'+run+' uge'+(run===1?'':'r')+' i træk</b><small>'+days.size+' dage i alt</small></div>'+activityMap()+'<p>Mindst én træningsdag om ugen holder serien i gang. Tryk på en måned for at se eller markere dage.</p>':rewardsPanel()+rankPanel())
+ (profileView===2?balancePage():profileView?'<div class="row weekly"><b>'+run+' uge'+(run===1?'':'r')+' i træk</b><small>'+days.size+' dage i alt</small></div>'+activityMap()+'<p>Mindst én træningsdag om ugen holder serien i gang. Tryk på en måned for at se eller markere dage.</p>':rankPanel())
 }
 function rankPanel(){
- const {score:n,groups}=currentBody(),i=tier(n),[name,min,color]=ranks[i],next=ranks[i+1]
- const remain=next?next[1]-n:0
+ const {score:n,groups}=currentBody(),i=tier(n),color=ranks[i][2]
+ let min=n,end=n+1
+ while(min>0&&rankName(min-1)===rankName(n))min--
+ while(end<=1000&&rankName(end)===rankName(n))end++
+ const next=end<=1000?[rankName(end),end]:null,remain=end-n
  return `<section class="rank" style="--metal:${color}">
  <button class="rankButton" data-go="ranks" aria-expanded="${rankOpen}">${crest(i)}
- <span><span class="row"><b>${name}</b><small>${n} / 100 pt.</small></span>
+ <span><span class="row"><b>${rankName(n)}</b><small>${n} / 1.000 pt.</small></span>
  <span class="meter"><i style="width:${next?100*(n-min)/(next[1]-min):100}%"></i></span>
  <small>${next?remain+' pt. til '+next[0]:'Højeste rang'}</small></span><span>${rankOpen?'−':'+'}</span></button>
  ${rankOpen?`<div class="ladder">${ranks.slice(1).map(([title,target],j)=>`<div class="${n<target?'locked':''}">${crest(j+1)}<b>${title}</b><small>${target} pt.</small></div>`).join('')}</div>
- <p>Din ugeserie tæller uger med træning. Kun løft og hold tæller til din rang.</p>`:''}
+ <p>Hver rang har tre trin fra III til I. Kun løft og hold tæller til din rang.</p>`:''}
  ${bodyPanel(groups)}</section>`
 }
 const months=['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec']

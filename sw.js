@@ -1,6 +1,6 @@
-const CACHE='harpex-quiet-strength-9';
+const CACHE='harpex-quiet-strength-11';
 const BASE=self.registration.scope;
-const ASSETS=["", "index.html", "app.html", "app.html?v=strength", "simulator.css?v=harpex-v3", "simulator.js?v=5", "manifest.webmanifest", "harpex-icon.svg", "harpex-icon-192.png", "harpex-icon-512.png", "strength.css", "strength.js", "journal.js", "progression.js", "img/athlete.png","physique.js","activity.js", "personal.js", "controls.js", "fonts/geist-mono-400.woff2", "fonts/geist-mono-500.woff2", "fonts/geist-500.woff2", "fonts/geist-400.woff2", "fonts/geist-600.woff2"].map(path=>BASE+path);
+const ASSETS=["", "index.html", "app.html", "app.html?v=strength", "simulator.css?v=harpex-v3", "simulator.js?v=5", "manifest.webmanifest", "harpex-icon.svg", "harpex-icon-192.png", "harpex-icon-512.png", "strength.css", "strength.js", "journal.js", "progression.js", "img/athlete-lean.png", "library-strength.js","physique.js","activity.js", "personal.js", "controls.js", "fonts/geist-mono-400.woff2", "fonts/geist-mono-500.woff2", "fonts/geist-500.woff2", "fonts/geist-400.woff2", "fonts/geist-600.woff2"].map(path=>BASE+path);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>(key.startsWith('puls-shell-')||key.startsWith('harpex-quiet-'))&&key!==CACHE).map(key=>caches.delete(key)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{

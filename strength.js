@@ -55,7 +55,7 @@ function metrics(e,sets){
    add('w'+r,'Højeste kg · '+ctx,'kg',s=>+s.r===r?num(s.k):null,ctx)
   }
  }
- if(['press','row','shoulder','squat','leg','dead'].includes(e.id)&&sets.some(s=>s.r<=10&&num(s.k)>0&&s.mode!=='extra'))
+ if(strength&&sets.some(s=>s.r<=10&&num(s.k)>0&&s.mode!=='extra'))
  add('rm','Estimeret 1RM','kg',s=>s.r<=10&&s.mode!=='extra'?num(s.k)*(+s.r===1?1:1+s.r/30):null)
  return out
 }

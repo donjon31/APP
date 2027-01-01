@@ -154,3 +154,28 @@ output:not(:empty),aside{position:fixed;bottom:calc(82px + env(safe-area-inset-b
 .award small{display:block}
 .award>span{display:grid;place-items:center;width:30px;height:32px;background:var(--field);color:var(--accent);clip-path:polygon(50% 0,100% 20%,95% 73%,50% 100%,5% 73%,0 20%)}
 .earned>span{background:#e8c47e;color:#38250b;font-weight:700}
+.full,.fields input{display:block;width:100%;margin:12px 0}
+.fields label,.manage{font-size:14px;color:var(--muted)}
+.fields input,.fields select{color:var(--ink)}
+.manage{padding:10px 0}
+.manage summary{cursor:pointer}
+.manage p,.fields p{margin:10px 0;line-height:1.55}
+.star{font-size:25px;color:var(--accent)}
+[hidden]{display:none!important}
+nav{gap:0;padding-inline:4px}
+nav button{font-size:clamp(10px,2.95vw,13px)}
+nav button:nth-child(2){flex:1.36}
+.levelHeader{display:block}
+.levelHeader>.row:first-child b{font-size:24px;color:var(--accent)}
+.levelHeader>.row:last-child b{white-space:nowrap;font-size:12px}
+.levelHeader progress{height:10px}
+.bodyPanel .tabs{margin:12px 0 0}
+.bodyPanel .tabs button{min-height:36px}
+.rankButton{grid-template-columns:52px 1fr 12px;gap:7px}
+.rankButton .row{flex-wrap:wrap;gap:2px}
+.rankButton b{font-size:17px}
+.athlete{height:clamp(228px,69vw,312px)}
+.libraryItem span:last-child{color:var(--accent)}
+.entry{border-radius:0}
+.athlete path:not([data-go]){pointer-events:none}
+.figures svg.athlete{overflow:hidden;clip-path:inset(0)}

@@ -1,11 +1,10 @@
 let inspectPoint
 function progression(){
  const e=catalog[exercise]
- let html='<h1>Progression</h1>'+choose('group',[...names,'Vægt'],group)
- if(group===3)return html+weightPage()
- html+=
- '<select id="exercise" aria-label="Øvelse">'+options(programs[group].items.map(x=>[x.id,x.name]),exercise)+'</select>'
- html+=goalPanel(e)
+ if(liftScreen==='custom')return customForm()
+ if(liftScreen==='single')return singleForm(e)
+ if(liftScreen!=='detail')return libraryPage()
+ let html=exerciseHeader(e)
  const all=historyRows.flatMap(session=>{
   const sets=session.sets.filter(s=>s.id===exercise)
   return sets.length?[{session,sets}]:[]
@@ -25,7 +24,8 @@ function progression(){
  '<div class="row"><small>'+(m.record?'Personlig rekord':'Højeste registrering')+'</small>'+esc(summary(best))+'</div><div class="row"><small>Første resultat</small>'+esc(summary(first))+'</div>'+
  graph(pts,m,e)+choose('period',['1M','3M','6M','1Å','Alt'],period)+
  '<h4>Tidligere resultater · '+all.length+' pas</h4>'
- return html+all.reverse().map(({session,sets})=>btn('open:'+historyRows.indexOf(session),'<small>'+date(session.start)+'</small><div>'+sets.map(s=>esc(label(e,s))).join('<br>')+'</div>','entry row')).join('')
+ const recordsForLift=all.flatMap(({session})=>(prs.get(session.id)||[]).filter(r=>r.e.id===exercise).map(r=>'<p>'+date(session.start)+' · '+esc(r.m.title)+' · '+fmt(r.p.v)+' '+r.m.unit+'</p>'))
+ return html+(recordsForLift.length?'<details class="manage"><summary>Rekordhistorik</summary>'+recordsForLift.reverse().join('')+'</details>':'')+all.reverse().map(({session,sets})=>btn('open:'+historyRows.indexOf(session),'<small>'+date(session.start)+'</small><div>'+sets.map(s=>esc(label(e,s))).join('<br>')+'</div>','entry row')).join('')
 }
 function graph(pts,m,e){
  const cutoff=new Date()

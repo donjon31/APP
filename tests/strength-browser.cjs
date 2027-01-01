@@ -171,6 +171,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   const score=(r,w={})=>physique(r,w).groups.chest.score
   return [score([rows[0],rows[0]]),score(rows),score(rows,{'2026-01-01':100}),rankName(700)]
  }),[333,1000,800,'Diamond III'])
+ await q('main').evaluate(el=>{
+  const draw=(scores)=>{
+   const groups=Object.fromEntries(Object.keys(muscles).map(key=>[key,{score:scores[key]??400}]))
+   el.innerHTML=figure(groups,false)+figure(groups,true)
+   return Object.fromEntries(Object.keys(muscles).map(key=>[key,el.querySelector('[data-go="muscle:'+key+'"]').getBoundingClientRect().width]))
+  }
+  const arms=draw({biceps:800,quads:100}),legs=draw({biceps:100,quads:800})
+  if(!(arms.biceps>legs.biceps&&arms.quads<legs.quads&&arms.chest===legs.chest))throw Error('Independent growth')
+  for(const [name,n] of ranks){
+   draw(Object.fromEntries(Object.keys(muscles).map(k=>[k,n])))
+   if(![...el.querySelectorAll('.athlete')].every(svg=>svg.dataset.rank===name))throw Error(name)
+  }
+ })
  const dimensions=await q('main').evaluate(el=>{
   const result={}
   for(const [key,[name,targets]] of Object.entries(muscles)){

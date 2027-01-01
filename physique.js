@@ -44,43 +44,68 @@ function physique(rows,weights){
 }
 function currentBody(){return physique(historyRows,measurements())}
 let figureSerial=0
-// Muscle outlines in the 1254 × 1254 artwork. Mirror about each spine.
+// Each atlas contains three pairs. Coordinates are the front centres,
+// clear half-widths, silhouette scale and anatomical landmarks in source pixels.
+const builds=[
+ [0,235,134,.86,79,57,38,26],
+ [0,906,144,.89,94,67,48,30],
+ [1,250,147,.95,90,64,47,30],
+ [0,1612,147,1,96,66,50,31],
+ [1,882,153,.99,103,71,53,33],
+ [2,204,157,1.04,106,74,55,36],
+ [1,1562,164,1.04,115,78,59,39],
+ [2,875,166,1.07,124,80,61,41],
+ [2,1606,182,1.09,148,88,68,46]
+]
 function figure(groups,back){
- const uid='fig'+(++figureSerial),cx=back?904:343
- const regions=back?[
- ['back',904,302,.13,'M904 152L865 158Q863 198 788 216Q811 234 791 298Q810 368 823 423L904 500Z'],
- ['shoulders',788,256,.19,'M819 218Q748 214 749 315Q770 277 810 257Z'],
- ['triceps',765,355,.23,'M789 281Q812 320 762 421L728 411Q737 326 789 281Z'],
- ['grip',728,463,.16,'M730 403Q761 411 774 432L704 574L674 564Q695 437 730 403Z'],
- ['glutes',898,602,.08,'M904 521L808 523L784 636Q831 667 904 630Z'],
- ['ham',844,751,.14,'M788 689L895 693L864 817L805 815Z'],
- ['calves',816,940,.2,'M804 857Q752 936 792 1032L819 1061Q877 945 857 857Z']
- ]:[
- ['core',343,438,.08,'M343 350L250 334L266 420L254 504L343 529Z'],
- ['chest',343,280,.13,'M343 232Q307 215 266 225L238 293Q249 359 343 329Z'],
- ['shoulders',236,264,.2,'M269 221Q193 192 193 319Q227 302 269 221Z'],
- ['biceps',215,350,.25,'M238 297Q253 341 205 417L176 402Q185 331 238 297Z'],
- ['grip',177,466,.18,'M174 405Q136 453 117 565L147 575Q214 467 215 418Z'],
- ['quads',282,748,.15,'M228 687L334 692L299 817L245 819Z'],
- ['calves',259,950,.2,'M242 861Q195 948 236 1046L266 1061Q315 955 298 863Z']
+ const uid='fig'+(++figureSerial)
+ const mean=Object.values(groups).reduce((sum,g)=>sum+g.score,0)/Object.keys(groups).length
+ const level=tier(Math.floor(mean)),[sheet,front,fw,scale,shoulder,pec,arm,leg]=builds[level]
+ // Align one rear view from the 3×3 sheet with the front view's coordinate system.
+ const half=back?201:fw
+ const width=back?[.77,.87,.93,.97,1,1.04,1.06,1.07,1.05][level]:scale
+ const rearX=[269,805,1342][level%3],rearY=[0,326,652][Math.floor(level/3)]
+ const artwork=back?
+  `<image id="${uid}" transform="translate(0 6) scale(2.22) translate(${-rearX} ${-rearY})" href="img/backs.png" width="1610" height="977"/>`:
+  `<image id="${uid}" x="${-front}" href="img/build-${sheet}.png" width="2172" height="724"/>`
+ // Shapes follow the left side in spine-relative coordinates, then mirror.
+ const b=shoulder-14,f=b+20
+ const regions=[
+  ['shoulders',pec,154,32,31,.18],
+  [back?'triceps':'biceps',b,211,arm*.52,41,.25],
+  ['grip',f,280,arm*.48,48,.2],
+  [back?'ham':'quads',leg,443,leg*.93,54,.18],
+  ['calves',leg+7,560,leg*.8,59,.23],
+  ...(back?[['glutes',leg,354,leg,39,.14],['back',0,192,pec,87,.16]]:
+    [['core',0,256,pec*.7,50,.12],['chest',0,170,pec,37,.16]])
  ]
- const layers=regions.map(([key,x,y,growth,path])=>{
-  const ratio=groups[key].score/1000,id=uid+key
-  const side=mirror=>{
-   const anchor=mirror?2*cx-x:x
-   const outline=`d="${path}" transform="${mirror?'translate('+2*cx+' 0) scale(-1 1)':'translate(0 0)'}"`
-   const clip=id+Number(mirror)
-   return `<g transform="translate(${anchor} ${y}) scale(${1+growth*ratio} ${1+.045*ratio}) translate(${-anchor} ${-y})">
-    <clipPath id="${clip}"><path ${outline}/></clipPath>
-    <g clip-path="url(#${clip})" pointer-events="none"><use href="#${uid}" ${key===selectedMuscle?'filter="url(#'+uid+'tint)"':''}/></g>
+ const layers=regions.map(([key,x,y,w,h,growth])=>{
+  const ratio=groups[key].score/1000
+  const path=key==='chest'?`M0 138Q${-w*.74} 116 ${-w} 169Q${-w*.88} 220 0 198Z`:
+   key==='back'?`M0 103Q${-w*.48} 128 ${-w} 138Q${-w*1.08} 209 ${-w*.75} 234Q0 317 ${w*.75} 234Q${w*1.08} 209 ${w} 138Q${w*.48} 128 0 103Z`:
+   key==='core'?`M0 206L${-w} 207L${-w*.8} 288L0 306Z`:
+   `M${-x} ${y-h}a${w} ${h} 0 1 0 .01 0Z`
+  const sides=(key==='back'?[1]:[1,-1]).map((sign,i)=>{
+   const clip=uid+key+i
+   const outline=`d="${path}" transform="scale(${sign} 1)"`
+   const anchor=-sign*x
+   const edge=back?
+    `<mask id="${clip}" maskUnits="userSpaceOnUse" x="-205" y="0" width="410" height="724"><path ${outline} fill="white" filter="url(#${uid}edge)"/></mask>`:
+    `<clipPath id="${clip}"><path ${outline}/></clipPath>`
+   return `<g transform="translate(${anchor} ${y}) scale(${1+growth*ratio} ${1+.05*ratio}) translate(${-anchor} ${-y})">
+    ${edge}
+    <g ${back?"mask":"clip-path"}="url(#${clip})" pointer-events="none"><use href="#${uid}" ${key===selectedMuscle?'filter="url(#'+uid+'tint)"':''}/></g>
     <path data-go="muscle:${key}" ${outline} fill="transparent"><title>${groups[key].name}</title></path></g>`
-  }
-  return side(false)+side(true)
+  })
+  return sides.join('')
  }).join('')
- return `<svg class="athlete" viewBox="${cx-274} 0 548 1240" aria-label="${back?'Bagside':'Forside'}">
- <defs><image id="${uid}" href="img/athlete-lean.png" width="1254" height="1254"/>
+ return `<svg class="athlete" data-rank="${ranks[level][0]}" viewBox="-204 0 408 724" aria-label="${back?'Bagside':'Forside'}">
+ <defs>${artwork}<filter id="${uid}edge" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+ <filter id="${uid}clean" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="3" intercept="-2"/></feComponentTransfer></filter>
  <filter id="${uid}tint" color-interpolation-filters="sRGB"><feColorMatrix values="1.1 0 0 0 .08  0 .52 0 0 0  0 0 .38 0 0  0 0 0 1 0"/></filter></defs>
- <clipPath id="${uid}crop"><rect x="${cx-274}" width="548" height="1240"/></clipPath><g clip-path="url(#${uid}crop)"><use href="#${uid}" pointer-events="none"/>${layers}</g></svg>`
+ <clipPath id="${uid}crop"><rect x="${-half}" width="${2*half}" height="724"/></clipPath>
+ <g transform="scale(${width} 1)" clip-path="url(#${uid}crop)" filter="url(#${uid}clean)">
+ <use href="#${uid}" pointer-events="none"/>${layers}</g></svg>`
 }
 function bodyPanel(groups){
  const first=compareBody?physique(historyRows.slice(0,1),measurements()).groups:groups

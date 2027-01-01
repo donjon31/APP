@@ -90,7 +90,7 @@ function monthGrid(days,today){
  }
  html+='</div>'
  if(!dayShown)return html+'<small>Vælg en dato for at se eller markere træning.</small>'
- const logged=historyRows.flatMap((h,i)=>localDay(h.start)===dayShown?[btn('open:'+i,esc(h.name)+' · '+h.sets.length+' sæt ›','entry')]:[])
+ const logged=historyRows.flatMap((h,i)=>localDay(h.start)===dayShown?[btn('open:'+i,esc(h.name)+' · '+locationName(h)+' · '+h.sets.length+' sæt ›','entry')]:[])
  return html+'<h4>'+date(dayShown+'T12:00:00','long')+'</h4>'+logged.join('')+
  ((book.checkins||[]).includes(dayShown)?btn('checkin','Fjern manuel markering','plain'):logged.length?'':btn('checkin','Markér som trænet','primary'))
 }

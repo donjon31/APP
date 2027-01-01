@@ -5,7 +5,8 @@ function progression(){
  if(liftScreen==='single')return singleForm(e)
  if(liftScreen!=='detail')return libraryPage()
  let html=exerciseHeader(e)
- const all=historyRows.flatMap(session=>{
+ const visible=progressRows(exercise)
+ const all=visible.flatMap(session=>{
   const sets=session.sets.filter(s=>s.id===exercise)
   return sets.length?[{session,sets}]:[]
  })
@@ -20,12 +21,13 @@ function progression(){
  const pts=points(rows,m),first=pts[0],last=pts.at(-1),best=pts.reduce((a,b)=>a.v>=b.v?a:b)
  const summary=p=>m.id==='kg'||m.id.startsWith('w')?label(e,p.s):fmt(p.v)+' '+m.unit
  html+='<select id="metric" aria-label="Måling">'+options(choices.map(x=>[x.id,x.title]),metric)+'</select>'+
- '<section class="summary"><small>Seneste resultat · '+date(last.session.start)+'</small><h2>'+esc(summary(last))+'</h2><strong>'+esc(delta(m,first,last))+'</strong></section>'+
+ '<section class="summary"><small>Seneste resultat · '+date(last.session.start)+' · '+locationName(last.session)+'</small><h2>'+esc(summary(last))+'</h2><strong>'+esc(delta(m,first,last))+'</strong></section>'+
  '<div class="row"><small>'+(m.record?'Personlig rekord':'Højeste registrering')+'</small>'+esc(summary(best))+'</div><div class="row"><small>Første resultat</small>'+esc(summary(first))+'</div>'+
  graph(pts,m,e)+choose('period',['1M','3M','6M','1Å','Alt'],period)+
  '<h4>Tidligere resultater · '+all.length+' pas</h4>'
- const recordsForLift=all.flatMap(({session})=>(prs.get(session.id)||[]).filter(r=>r.e.id===exercise).map(r=>'<p>'+date(session.start)+' · '+esc(r.m.title)+' · '+fmt(r.p.v)+' '+r.m.unit+'</p>'))
- return html+(recordsForLift.length?'<details class="manage"><summary>Rekordhistorik</summary>'+recordsForLift.reverse().join('')+'</details>':'')+all.reverse().map(({session,sets})=>btn('open:'+historyRows.indexOf(session),'<small>'+date(session.start)+'</small><div>'+sets.map(s=>esc(label(e,s))).join('<br>')+'</div>','entry row')).join('')
+ const scoped=progressPlace===-1?records(visible):prs
+ const recordsForLift=all.flatMap(({session})=>(scoped.get(session.id)||[]).filter(r=>r.e.id===exercise).map(r=>'<p>'+date(session.start)+' · '+locationName(session)+' · '+esc(r.m.title)+' · '+fmt(r.p.v)+' '+r.m.unit+'</p>'))
+ return html+(recordsForLift.length?'<details class="manage"><summary>Rekordhistorik</summary>'+recordsForLift.reverse().join('')+'</details>':'')+all.reverse().map(({session,sets})=>btn('open:'+historyRows.indexOf(session),'<small>'+date(session.start)+'<br>'+locationName(session)+'</small><div>'+sets.map(s=>esc(label(e,s))).join('<br>')+'</div>','entry row')).join('')
 }
 function graph(pts,m,e){
  const cutoff=new Date()
@@ -43,7 +45,7 @@ function graph(pts,m,e){
  function info(i){
   const p=data[i],prev=pts[pts.indexOf(p)-1]
   if(m.id==='bodyweight')return date(p.session.start)+' · '+fmt(p.v)+' kg<br>'+(prev?change(prev.v,p.v,'kg','')+' siden sidst':'Første vejning')
-  return date(p.session.start)+' · '+esc(m.id.startsWith('sum')?p.sets.map(s=>label(e,s)).join(' / '):label(e,p.s))+
+  return date(p.session.start)+' · '+locationName(p.session)+' · '+esc(m.id.startsWith('sum')?p.sets.map(s=>label(e,s)).join(' / '):label(e,p.s))+
    (m.id==='rm'||m.id.startsWith('sum')?' · '+fmt(p.v)+' '+m.unit:'')+'<br>'+esc(prev?delta(m,prev,p):'Første resultat')
  }
  inspectPoint=event=>{

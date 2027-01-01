@@ -12,7 +12,7 @@ function legacySessions(data){
  for(const l of data.lifts||[]){
   if(l.userId&&l.userId!==data.userId)continue
   const name=l.workout||'Tidligere træning',id='old-'+JSON.stringify([l.date,name,l.sessionId])
-  if(!groups.has(id))groups.set(id,{id,name,start:Date.parse(l.date+'T12:00:00'),sets:[],legacy:true})
+  if(!groups.has(id))groups.set(id,{id,name,start:Date.parse(l.date+'T12:00:00'),sets:[],legacy:true,location:l.location})
   const e=Object.values(catalog).find(x=>x.name===l.exercise&&timed(x)===(l.unit==='sek'))
   const kg=String(l.kg??'')
   const known=e&&e.type==='lift'&&num(kg)>0&&+l.reps>0
@@ -34,8 +34,10 @@ function init(){
    if(entry.type==='Vægt (kg)'&&(!entry.userId||entry.userId===data.userId)&&/^\d{4}-\d{2}-\d{2}$/.test(entry.date)&&Number.isFinite(num(entry.value))&&num(entry.value)>0)
     oldWeights[entry.date]=num(entry.value)
   }
-  loadLibrary()
   legacy=legacySessions(data)
+  setupVariants()
+  loadLibrary()
+  migratePlaces()
   refresh()
   render()
  }catch{fail()}
@@ -43,7 +45,7 @@ function init(){
 function refresh(){
  const replaced=new Set([...book.removed,...book.sessions.map(s=>s.id)])
  historyRows=[...legacy.filter(s=>!replaced.has(s.id)),...book.sessions].sort((a,b)=>a.start-b.start)
- prs=records(historyRows)
+ prs=placeRecords(historyRows)
 }
 function fail(){
  blocked=true
@@ -60,17 +62,17 @@ function save(){
 }
 window.addEventListener('storage',e=>{if(e.key===key||e.key==='puls-mvp-v1'||!e.key)fail()})
 function home(){
- return '<header><b class="brand">HARPEX</b><small>'+date(Date.now(),'long')+'</small></header><h1>Træning</h1>'+weightReminder()+
- programs.map((p,i)=>{
- const last=historyRows.findLast(s=>s.name===p.name),draft=book.drafts[i]
+ return '<header><b class="brand">HARPEX</b><small>'+date(Date.now(),'long')+'</small></header><h1>Træning</h1>'+choose("place",shortPlaces,book.place)+weightReminder()+
+ variants[book.place].map((p,i)=>{
+ const last=byPlace(book.place).findLast(s=>s.name===p.name),draft=book.drafts[draftKey(book.place,i)]
  return `<article class="program"><div class="row"><h2>${p.name}</h2><small>${p.items.length} øvelser · ${p.items.reduce((n,e)=>n+e.count,0)} sæt</small></div>
  <div>${p.focus}</div><div class="row bottom"><small>${draft?'I gang · '+draft.sets.filter(s=>s.done).length+' sæt':last?'Senest<br>'+date(last.start):'Ikke trænet endnu'}</small>
  ${btn('start:'+i,(draft?'Fortsæt':'Start træning')+' <span>→</span>','primary')}</div></article>`
  }).join('')
 }
 function start(i){
- const p=programs[i]
- active=book.drafts[i]??={id:crypto.randomUUID(),name:p.name,start:Date.now(),sets:p.items.flatMap(e=>Array.from({length:e.count},()=>({id:e.id,k:'',r:'',d:'',mode:e.type.endsWith('bar')?'extra':e.type==='body'?'body':'normal',done:false})))}
+ const p=variants[book.place][i]
+ active=book.drafts[draftKey(book.place,i)]??={location:book.place,id:crypto.randomUUID(),name:p.name,start:Date.now(),sets:p.items.flatMap(e=>Array.from({length:e.count},()=>({id:e.id,k:'',r:'',d:'',mode:e.type.endsWith('bar')?'extra':e.type==='body'?'body':'normal',done:false})))}
  save()
 }
 const working=()=>edit||active
@@ -78,7 +80,7 @@ function liftedKg(sets){
  return sets.reduce((sum,s)=>{
   const e=catalog[s.id]
   if(!s.done||!e||!(e.type==='lift'||e.type==='bar'&&s.mode==='total')||!valid(e,s))return sum
-  return sum+num(s.k)*Number(s.r)
+  return sum+num(s.k)*Number(s.r)*(e.hand?2:1)
  },0)
 }
 function volumeComparison(sets){
@@ -109,22 +111,22 @@ function volumeComparison(sets){
 }
 function workout(){
  const w=working(),done=w.sets.filter(s=>s.done).length
- return `<section class="sticky"><div class="row"><h2>${esc(w.name)}</h2>${btn('finish',edit?'Gem rettelser':'Afslut træning','primary')}</div>
+ return `<section class="sticky"><div class="row"><div><h2>${esc(w.name)}</h2><small>${locationName(w)}</small></div>${btn('finish',edit?'Gem rettelser':'Afslut træning','primary')}</div>
  ${edit?'<label>Dato <input id="date" type="date" max="${localDay(Date.now())}" value="'+localDay(edit.start)+'"></label>':`<div class="row"><small id="count">${done}/${w.sets.length} sæt gennemført</small><time>${duration(Date.now()-w.start)}</time></div><progress value="${done}" max="${w.sets.length}"></progress>${restPanel(w)}`}</section>
  ${[...new Set(w.sets.map(s=>s.id))].map(id=>{
- const e=definition(w.sets.find(s=>s.id===id)),spec=programs.find(p=>p.name===w.name)?.items.find(x=>x.id===id)
- const last=historyRows.findLast(h=>h.sets.some(s=>s.id===id))?.sets.filter(s=>s.id===id)||[]
+ const e=definition(w.sets.find(s=>s.id===id)),spec=variants[w.location]?.find(p=>p.name===w.name)?.items.find(x=>x.id===id)
+ const last=previousSets(w,id)
  const rows=w.sets.flatMap((s,i)=>s.id===id?[i]:[])
- return `<article><h3>${esc(e.name)}</h3><small>${!edit&&spec?spec.count+' × '+spec.target+(timed(e)?' sek.':' reps')+' '+spec.note:''}</small>
- ${!edit&&book.goals?.[id]?'<small class="block">Mål · '+fmt(book.goals[id])+' '+goalUnit(e)+'</small>':''}
+ return `<article><div class="row"><h3>${esc(spec?.name||e.name)}</h3>${edit||rows.some(i=>w.sets[i].done)?'':btn('skipExercise:'+rows[0],w.sets[rows[0]].skipped?'Fortryd':'Spring over','plain skip')}</div>${!edit&&w.sets[rows[0]].skipped?'<small>Sprunget over</small></article>':`<small>${!edit&&spec?spec.count+' × '+spec.target+(timed(e)?' sek.':' reps')+' '+spec.note:''}</small>
+ ${!edit&&goalsAt(w.location)[id]?'<small class="block">Mål · '+fmt(goalsAt(w.location)[id])+' '+goalUnit(e)+'</small>':''}
  ${!edit&&last.length?`<div class="row previous"><small>Sidst · ${last.map(s=>esc(label(e,s))).join(' / ')}</small>${btn('reuse:'+rows[0],'Genbrug')}</div>`:''}
- <div class="grid ${e.id==='broad'?'wide':''}"><small>Sæt</small><small>${e.id==='hold'?'Kg/hånd':'Kg'}</small><small>${timed(e)?'Sek.':'Reps'}</small>${e.id==='broad'?'<small>Cm</small>':''}<small>Udført</small></div>
+ <div class="grid ${e.id==='broad'?'wide':''}"><small>Sæt</small><small>${perHand(e)?'Kg/hånd':'Kg'}</small><small>${timed(e)?'Sek.':'Reps'}</small>${e.id==='broad'?'<small>Cm</small>':''}<small>Udført</small></div>
  ${rows.map((i,j)=>{
  const s=w.sets[i],choices=e.type==='body'?['body','plus','assist']:e.type.endsWith('bar')?['extra','total']:[]
  const input=(k,title)=>`<input autocomplete="off" aria-label="${esc(e.name)} sæt ${j+1} ${title}" data-index="${i}" data-field="${k}" inputmode="${k==='r'?'numeric':'decimal'}" placeholder="–" value="${esc(s[k])}" ${s.done&&!edit||k==='k'&&s.mode==='body'?'disabled':''}>`
  return `${choices.length?`<select aria-label="Belastning sæt ${j+1}" data-index="${i}" data-field="mode" ${s.done&&!edit?'disabled':''}>${options(choices.map(k=>[k,modes[k]]),s.mode)}</select>`:''}
  <div class="grid ${e.id==='broad'?'wide':''} ${s.done?'complete':''}"><small>${j+1}</small>${input('k','kg')}${input('r',timed(e)?'sekunder':'reps')}${e.id==='broad'?input('d','cm'):''}<button aria-label="Sæt ${j+1} udført" aria-pressed="${s.done}" data-go="check:${i}">✓</button></div>`
- }).join('')}${edit?'':volumeComparison(rows.map(i=>w.sets[i]))}</article>`
+ }).join('')}${edit?'':volumeComparison(rows.map(i=>w.sets[i]))}</article>`}`
  }).join('')}${btn('discard',edit?'Annuller rettelser':'Kassér kladde','plain')}`
 }
 function localDay(t){const d=new Date(t);return new Date(t-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
@@ -144,7 +146,7 @@ function finish(){
  }else{
   delete w.rest
   w.duration=Date.now()-w.start
-  delete book.drafts[names.indexOf(w.name)]
+  delete book.drafts[slot(w)]
  }
  book.sessions=book.sessions.filter(h=>h.id!==w.id).concat({...w,sets})
  if(!save())return
@@ -169,7 +171,7 @@ function rewardToast(previous,promoted=false,after=0){
 function historyPage(){
  if(detail){
  const h=detail
- return btn('back',returnPage===3?'← Min profil':returnPage===1?'← Progression':'← Historik','plain')+'<h1>'+esc(h.name)+'</h1><p>'+date(h.start,'long')+(h.duration?' · '+duration(h.duration):'')+'</p>'+volumeComparison(h.sets)+
+ return btn('back',returnPage===3?'← Min profil':returnPage===1?'← Progression':'← Historik','plain')+'<h1>'+esc(h.name)+'</h1><p>'+locationName(h)+' · '+date(h.start,'long')+(h.duration?' · '+duration(h.duration):'')+'</p>'+volumeComparison(h.sets)+
  [...new Set(h.sets.map(s=>s.id))].map(id=>{
  const sets=h.sets.filter(s=>s.id===id),e=definition(sets[0])
  const pr=prs.get(h.id).filter(r=>r.e.id===id)
@@ -178,10 +180,12 @@ function historyPage(){
  }).join('')+'<div class="row">'+btn('edit','Ret træning')+btn('delete','Slet træning','plain')+'</div>'
  }
  let month=''
- return '<h1>Historik</h1>'+choose('filter',['Alle',...names,'Test'],filter)+(historyRows.slice().reverse().filter(h=>!filter||(filter===4?h.single:h.name===names[filter-1])).map(h=>{
+ const rows=byPlace(historyPlace).filter(h=>!filter||(filter===4?h.single:h.name===names[filter-1]))
+ return '<h1>Historik</h1>'+locationTabs('historyPlace',historyPlace)+
+ choose('filter',['Alle',...names,'Test'],filter)+(rows.reverse().map(h=>{
  const title=new Date(h.start).toLocaleDateString('da-DK',{month:'long',year:'numeric'})
  const heading=month!==title?'<h4>'+title+'</h4>':''
  month=title
- return heading+btn('open:'+historyRows.indexOf(h),`<div>${esc(h.name)}<small class="block">${new Set(h.sets.map(s=>s.id)).size} ${new Set(h.sets.map(s=>s.id)).size===1?'øvelse':'øvelser'} · ${h.sets.length} sæt</small></div><small>${date(h.start)}　›</small>`,'entry row')
- }).join('')||'<p class="empty">Ingen gemte træninger endnu.</p>')
+ return heading+btn('open:'+historyRows.indexOf(h),`<div>${esc(h.name)} · ${locationName(h)}<small class="block">${new Set(h.sets.map(s=>s.id)).size} ${new Set(h.sets.map(s=>s.id)).size===1?'øvelse':'øvelser'} · ${h.sets.length} sæt</small></div><small>${date(h.start)}　›</small>`,'entry row')
+ }).join('')||'<p class="empty">'+(historyRows.length?'Ingen træninger med de valgte filtre.':'Ingen gemte træninger endnu.')+'</p>')
 }

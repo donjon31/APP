@@ -23,7 +23,7 @@ function physique(rows,weights){
     kg=body*(e.id==='pushup'?.65:1)+(s.mode==='assist'?-kg:s.mode==='plus'?kg:0)
    }
    if(e.type==='bar'&&s.mode!=='total')continue
-   const value=s.id==='plank'?+s.r:(80/(body||80))*(s.id==='hold'?kg*Math.min(1,s.r/30):kg*(+s.r===1?1:1+Math.min(10,+s.r)/30))
+   const value=['plank','side','bug'].includes(s.id)?+s.r:(80/(body||80))*(s.id==='hold'?kg*Math.min(1,s.r/30):kg*(+s.r===1?1:1+Math.min(10,+s.r)/30))
    if(value<=0)continue
    const days=best[s.id]??={}
    if(!days[day]||days[day].value<value)days[day]={value,s,start:h.start}
@@ -90,7 +90,7 @@ function bodyPanel(groups){
  <div class="figures">${figure(first,false)}${figure(first,true)}</div>
  <small class="bodyHint">Spilfigur · Tryk på en muskel for at se din rang</small>
  <select aria-label="Muskelgruppe" id="muscle">${options(Object.entries(first).map(([id,m])=>[id,m.name+' · '+rankName(m.score)+' · '+m.score+' pt.']),selectedMuscle)}</select>
- ${g.lifts.map(l=>btn('lift:'+l.id,`<b>${esc(catalog[l.id].name)}</b><small class="block">${rankName(l.score)} · ${l.score} pt. · ${l.days}/3 dage</small>
+ ${g.lifts.map(l=>btn('lift:'+l.id,`<b>${esc(exerciseTitle(catalog[l.id]))}</b><small class="block">${rankName(l.score)} · ${l.score} pt. · ${l.days}/3 dage</small>
  <small>${l.s?esc(label(catalog[l.id],l.s))+' · '+date(l.start):catalog[l.id].type==='body'?'Kræver løft og vejning på dagen eller før':l.id==='dead'?'Registrér inkl. stang':'Registrer resultat ›'}</small>`,'entry')).join('')}
  <details><summary>Sådan beregnes din rang</summary>
  <p>Hver øvelse bruger dit bedste sæt på tre forskellige dage. Hver dag kan give op til en tredjedel af 1.000 point. Din bedste øvelse tæller for gruppen. Din rang er gennemsnittet af alle 11 grupper.</p>

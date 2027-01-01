@@ -1,19 +1,19 @@
 // Personal records use actual sets, independently of estimated strength ranks.
 function goalUnit(e){
  if(e.type==='body')return 'reps med kropsvægt'
- if(e.id==='hold')return 'kg pr. hånd'
- if(e.id==='dead'||e.id==='trapjump')return 'kg inkl. stang'
+ if(perHand(e))return 'kg pr. hånd'
+ if(e.id==='dead')return 'kg inkl. stang'
  if(e.id==='broad')return 'cm'
  if(timed(e))return 'sek.'
- return explosive(e)?'reps':'kg'
+ return explosive(e)||e.type==='reps'?'reps':'kg'
 }
-function goalResult(e){
- const target=book.goals?.[e.id]
+function goalResult(e,place=progressPlace){
+ const target=goalsAt(place)[e.id]
  let best=0
- for(const h of historyRows)for(const s of h.sets){
+ for(const h of (place===-1&&machineSite[e.id]!==undefined?byPlace(machineSite[e.id]):byPlace(place)))for(const s of h.sets){
   if(s.id!==e.id||!valid(e,s)||s.mode==='unknown')continue
   if(e.type==='body'&&s.mode!=='body'||e.type.endsWith('bar')&&s.mode!=='total')continue
-  const value=e.id==='broad'?num(s.d):e.type==='body'||e.id==='plank'||['pogo','bounds'].includes(e.id)?num(s.r):num(s.k)
+  const value=e.id==='broad'?num(s.d):e.type==='body'||e.type==='reps'||timed(e)||explosive(e)?num(s.r):num(s.k)
   best=Math.max(best,value)
  }
  return {target,best,percent:target?Math.min(100,Math.floor(best*100/target)):0}
@@ -32,20 +32,20 @@ function updateGoal(remove){
  if(!remove&&(!/^\d+([.,]\d{1,2})?$/.test(input)||!Number.isFinite(n)||n<=0||
  (/^(reps|sek)/.test(goalUnit(catalog[exercise]))&&!Number.isInteger(n))))
   return toast('Angiv et positivt mål. Brug hele reps og sekunder.')
- book.goals??={}
- if(remove)delete book.goals[exercise]
- else book.goals[exercise]=n
+ const goals=goalsAt(progressPlace)
+ if(remove)delete goals[exercise]
+ else goals[exercise]=n
  if(save())render(true)
 }
 function balancePage(){
  const groups=Object.values(muscles).map(([name,map])=>{
-  const ids=Object.keys(map),goals=ids.filter(id=>book.goals?.[id])
-  const measured=goals.map(id=>({id,...goalResult(catalog[id])})).filter(x=>x.best).sort((a,b)=>a.percent-b.percent)
+  const ids=Object.keys(map),goals=ids.filter(id=>goalsAt(book.place)[id])
+  const measured=goals.map(id=>({id,...goalResult(catalog[id],book.place)})).filter(x=>x.best).sort((a,b)=>a.percent-b.percent)
   const score=measured.length?Math.round(measured.reduce((sum,g)=>sum+g.percent,0)/measured.length):null
   const id=measured[0]?.id||goals[0]||ids[0]
   return {name,id,score,hasGoal:goals.length>0}
  })
- return '<h3>Muskelbalance</h3><p>Gennemsnit af dine mål med registrerede sæt. Tryk på en muskelgruppe for at se øvelsen længst fra målet.</p>'+
+ return '<h3>Muskelbalance · '+places[book.place]+'</h3><p>Gennemsnit af dine mål med registrerede sæt. Tryk på en muskelgruppe for at se øvelsen længst fra målet.</p>'+
  groups.sort((a,b)=>(a.score??101)-(b.score??101)).map(({name,id,score,hasGoal})=>
  btn('goalOpen:'+id,`<div class="row"><b>${name}</b><span>${score===null?hasGoal?'Afventer sæt':'Sæt mål':score+' %'} ›</span></div>
  <small>${esc(catalog[id].name)}</small>${score===null?'':`<progress value="${score}" max="100"></progress>`}`,'entry balance')).join('')
@@ -82,10 +82,10 @@ function rewards(){
  const badges=tracks.flatMap(([label,value,marks,titles])=>marks.map((mark,i)=>({
   title:titles[i],label,value,mark,won:value>=mark
  })))
- const goals=Object.keys(book.goals||{}).filter(id=>catalog[id]).map(id=>{
-  const e=catalog[id],{best,target}=goalResult(e)
-  return {id,title:e.name,label:goalUnit(e),value:best,mark:target,won:best>=target}
- })
+ const goals=[0,1,2,-1].flatMap(place=>Object.keys(goalsAt(place)).filter(id=>catalog[id]).map(id=>{
+  const e=catalog[id],{best,target}=goalResult(e,place)
+  return {id,title:e.name+' · '+(shortPlaces[place]||'Alle'),label:goalUnit(e),value:best,mark:target,won:best>=target}
+ }))
  const all=[...goals,...badges]
  const next=[...goals,...tracks.map(([label])=>badges.find(b=>b.label===label&&!b.won)).filter(Boolean)]
   .filter(b=>!b.won).sort((a,b)=>b.value/b.mark-a.value/a.mark)

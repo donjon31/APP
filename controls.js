@@ -27,7 +27,7 @@ document.addEventListener('click',event=>{
  const [action,index]=go.split(':'),i=+index,w=working()
  switch(action){
  case 'goalSave':case 'goalRemove':return updateGoal(action==='goalRemove')
- case 'goalOpen':return openLift(index)
+ case 'goalOpen':progressPlace=book.place;page=1;return openLift(index)
  case 'library':case 'addLift':case 'archiveList':case 'createLift':case 'newLift':case 'track':case 'lift':case 'favourite':case 'archiveLift':case 'assign':case 'single':case 'singleSave':return libraryAction(action,index)
  case 'stage':compareBody=i===0;return render(true)
  case 'skipRest':delete w.rest;save();return render(true)
@@ -35,6 +35,15 @@ document.addEventListener('click',event=>{
  case 'muscle':case 'ranks':case 'month':case 'year':case 'day':case 'checkin':
   return activityAction(action,index)
  case 'page':if(i===1&&!edit){liftScreen='list';group=0}return navigate(i)
+ case 'place':
+  book.place=progressPlace=i;save();break
+ case 'progressPlace':
+  progressPlace=i-1;metric=mode='';break
+ case 'skipExercise':{
+  const skipped=!w.sets[i].skipped
+  for(const s of w.sets)if(s.id===w.sets[i].id)s.skipped=skipped
+  save();return render(true)
+ }
  case 'start':start(i);break
  case 'finish':return finish()
  case 'check':{
@@ -43,14 +52,14 @@ document.addEventListener('click',event=>{
   s.done=!s.done
   if(!edit){
    const seconds=book.restSeconds??90
-   if(s.done&&seconds&&w.sets.some(set=>!set.done))w.rest={index:i,end:Date.now()+seconds*1000}
+   if(s.done&&seconds&&w.sets.some(set=>!set.done&&!set.skipped))w.rest={index:i,end:Date.now()+seconds*1000}
    else if(s.done||w.rest?.index===i)delete w.rest
    save()
   }
   return render(true)
  }
  case 'reuse':{
-  const id=w.sets[i].id,previous=historyRows.findLast(h=>h.sets.some(s=>s.id===id)).sets.filter(s=>s.id===id)
+  const id=w.sets[i].id,previous=previousSets(w,id)
   w.sets.filter(s=>s.id===id).forEach((s,j)=>{
    if(!s.done&&previous[j])Object.assign(s,{...previous[j],done:false})
   })
@@ -59,7 +68,7 @@ document.addEventListener('click',event=>{
  case 'discard':
   if(active){
    if(!confirm('Kassér hele kladden?'))return
-   delete book.drafts[names.indexOf(active.name)]
+   delete book.drafts[slot(active)]
    save()
   }
   edit=active=null;break
@@ -74,6 +83,7 @@ document.addEventListener('click',event=>{
  if(group===3)weightDay=localDay(Date.now());else shelf=i
  break
  case 'period':period=i;return render(true)
+ case 'historyPlace':historyPlace=i-1;break
  case 'filter':filter=i;break
  case 'open':returnPage=page;detail=historyRows[i];page=2;break
  case 'back':page=returnPage;detail=null;break

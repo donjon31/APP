@@ -111,7 +111,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  assert.deepEqual(await q('main').evaluate(()=>{
   const saved=historyRows
   try{
-   historyRows=[{start:Date.now(),sets:Array(35).fill({id:'press',k:'100',r:'1',done:true,mode:'normal'})}]
+   historyRows=[{location:0,start:Date.now(),sets:Array(35).fill({id:'press',k:'100',r:'1',done:true,mode:'normal'})}]
    const r=rewards()
    return [r.level,r.xp,r.won.some(b=>b.id==='press'),r.won.some(b=>b.title==='Første ton')]
   }finally{historyRows=saved}

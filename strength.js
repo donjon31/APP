@@ -28,19 +28,20 @@ function loadLabel(e,s){
  if(s.mode==='assist')return kg+' hjælp'
  if(s.mode==='plus')return '+'+kg
  if(s.mode==='unknown')return (s.k!==''?kg:'')+' (ukendt belastning)'
- if(w)return kg+(e.id==='hold'?' pr. hånd':'')
+ if(w)return kg+(e.id==='hold'||e.hand?' pr. hånd':'')
  return e.type==='body'?'Kropsvægt':''
 }
 function label(e,s){
  const w=loadLabel(e,s)
- return (w?w+' × ':'')+s.r+(timed(e)?' sek.':w?'':' reps')+(e.id==='plank'?' pr. side':e.id==='bounds'?' pr. ben':'')+(s.d?' · '+fmt(num(s.d))+' cm':'')
+ return (w?w+' × ':'')+s.r+(timed(e)?' sek.':w?'':' reps')+(e.id==='plank'?' pr. side':e.id==='bounds'?' pr. ben':e.side?' '+e.side:'')+(s.d?' · '+fmt(num(s.d))+' cm':'')
 }
 function metrics(e,sets){
  const out=[]
  const add=(id,title,unit,value,context='',record=true)=>out.push({id,title,unit,value,context,record})
  const unique=f=>[...new Set(sets.map(f))].sort((a,b)=>a-b)
  const strength=['lift','bar'].includes(e.type)
- if(strength)add('kg','Højeste vægt','kg',s=>num(s.k))
+ if(strength||e.id==='hold')add('kg',e.hand||e.id==='hold'?'Højeste vægt pr. hånd':'Højeste vægt','kg',s=>num(s.k))
+ if(timed(e))add('seconds','Tid i sekunder','sek.',s=>+s.r,'',!explosive(e))
  if(e.id==='broad'&&sets.some(s=>s.d))add('cm','Springdistance','cm',s=>s.d?num(s.d):null)
  for(const w of unique(s=>num(s.k))){
   const ctx=loadLabel(e,sets.find(s=>num(s.k)===w))||'uden ekstra vægt'
@@ -49,7 +50,7 @@ function metrics(e,sets){
   if(e.type==='body')add('sum'+w,'Samlede reps · '+ctx,'reps',at,ctx)
   add('r'+w,(timed(e)?'Holdetid':explosive(e)?'Gentagelser':'Flest reps')+' · '+ctx,unit,at,ctx,!explosive(e))
  }
- if(strength||sets.some(s=>s.mode==='plus'||e.id==='hold'&&num(s.k)>0)){
+ if(!explosive(e)&&(strength||sets.some(s=>s.mode==='plus'||e.id==='hold'&&num(s.k)>0))){
   for(const r of unique(s=>+s.r)){
    const ctx=r+(timed(e)?' sek.':' reps')
    add('w'+r,'Højeste kg · '+ctx,'kg',s=>+s.r===r?num(s.k):null,ctx)
